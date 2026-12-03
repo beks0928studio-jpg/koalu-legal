@@ -5,8 +5,24 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="MedKoalu: напоминания о лекарствах и добавках с коалой. Для iPhone.">
+<meta name="description" content="Напоминает принять лекарства и добавки и показывает, что уже выпито сегодня. Приём отмечается одним касанием прямо в уведомлении.">
 <title>MedKoalu: напоминания о лекарствах</title>
+<link rel="canonical" href="https://medkoalu.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MedKoalu">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://medkoalu.app/">
+<meta property="og:title" content="MedKoalu: напоминания о лекарствах">
+<meta property="og:description" content="Напоминает принять лекарства и добавки и показывает, что уже выпито сегодня. Приём отмечается одним касанием прямо в уведомлении.">
+<meta property="og:image" content="https://medkoalu.app/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Логотип MedKoalu и надпись «Напоминания о лекарствах»">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://medkoalu.app/og-image.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <style>
   :root {
     --bg-top: #B7DAFF;
@@ -122,7 +138,7 @@
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
   .bar .back { margin-bottom: 0; }
 </style>
-<script>(function(){var T={"ru": "MedKoalu: напоминания о лекарствах", "en": "MedKoalu: medication reminders"},D={"ru": "MedKoalu: напоминания о лекарствах и добавках с коалой. Для iPhone.", "en": "MedKoalu: reminders for medications and supplements with a koala. For iPhone."};var h=document.documentElement;function dev(){var l=String((navigator.languages&&navigator.languages[0])||navigator.language||'ru').toLowerCase();return /^(ru|kk|uk|be)(-|$)/.test(l)?'ru':'en'}function get(){try{return localStorage.getItem('ml')}catch(e){return null}}function put(v){try{localStorage.setItem('ml',v)}catch(e){}}function apply(v){h.lang=v;document.title=T[v];var m=document.querySelector('meta[name=description]');if(m&&D)m.setAttribute('content',D[v]);var a=document.querySelectorAll('a[data-x]');for(var i=0;i<a.length;i++)a[i].href=a[i].getAttribute('data-x')+'?l='+v}var q=(location.search.match(/[?&]l=(ru|en)/)||[])[1];var s=q||get();if(q)put(q);if(s!=='ru'&&s!=='en'){h.classList.add('ask');s=dev()}h.lang=s;document.title=T[s];if(D){var m=document.querySelector('meta[name=description]');if(m)m.setAttribute('content',D[s])}document.addEventListener('DOMContentLoaded',function(){apply(h.lang);var b=document.querySelectorAll('[data-set]');for(var i=0;i<b.length;i++)b[i].addEventListener('click',function(){var v=this.getAttribute('data-set');put(v);h.classList.remove('ask');apply(v)})});})();</script>
+<script>(function(){var T={"ru": "MedKoalu: напоминания о лекарствах", "en": "MedKoalu: medication reminders"},D={"ru": "Напоминает принять лекарства и добавки и показывает, что уже выпито сегодня. Приём отмечается одним касанием прямо в уведомлении.", "en": "Reminds you to take medications and supplements and shows what you have already taken today. Mark a dose with one tap right in the notification."};var h=document.documentElement;function dev(){var l=String((navigator.languages&&navigator.languages[0])||navigator.language||'ru').toLowerCase();return /^(ru|kk|uk|be)(-|$)/.test(l)?'ru':'en'}function get(){try{return localStorage.getItem('ml')}catch(e){return null}}function put(v){try{localStorage.setItem('ml',v)}catch(e){}}function apply(v){h.lang=v;document.title=T[v];var m=document.querySelector('meta[name=description]');if(m&&D)m.setAttribute('content',D[v]);var a=document.querySelectorAll('a[data-x]');for(var i=0;i<a.length;i++)a[i].href=a[i].getAttribute('data-x')+'?l='+v}var q=(location.search.match(/[?&]l=(ru|en)/)||[])[1];var s=q||get();if(q)put(q);if(s!=='ru'&&s!=='en'){h.classList.add('ask');s=dev()}h.lang=s;document.title=T[s];if(D){var m=document.querySelector('meta[name=description]');if(m)m.setAttribute('content',D[s])}document.addEventListener('DOMContentLoaded',function(){apply(h.lang);var b=document.querySelectorAll('[data-set]');for(var i=0;i<b.length;i++)b[i].addEventListener('click',function(){var v=this.getAttribute('data-set');put(v);h.classList.remove('ask');apply(v)})});})();</script>
 </head>
 <body>
 <div id="lg" role="dialog" aria-label="Language"><p>Выберите язык · Choose language</p><div class="opts"><button type="button" data-set="ru">Русский</button><button type="button" data-set="en">English</button></div></div>
@@ -146,13 +162,13 @@
 <section class="hero">
   <div class="wrap">
     <div class="copy" data-l="ru">
-      <h1>Таблетки вовремя, а рядом коала</h1>
+      <h1>Таблетки вовремя, без пропусков</h1>
       <p class="lead">MedKoalu напомнит принять лекарства и добавки. Отметка приёма занимает одно касание, а серия дней подряд показывает, что режим держится.</p>
       <a class="store" href="https://apps.apple.com/app/medkoalu/idXXXXXXXXX" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.37 12.54c-.02-2.2 1.8-3.26 1.88-3.31-1.02-1.5-2.61-1.7-3.18-1.73-1.35-.14-2.65.8-3.33.8-.7 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.19-1.54 2.67-.39 6.6 1.1 8.76.73 1.06 1.6 2.25 2.74 2.2 1.1-.04 1.52-.71 2.85-.71 1.33 0 1.7.71 2.87.69 1.19-.02 1.94-1.08 2.66-2.15.84-1.23 1.19-2.43 1.21-2.49-.03-.01-2.32-.89-2.35-3.56zM14.2 5.97c.61-.74 1.02-1.76.91-2.78-.88.04-1.94.59-2.57 1.32-.56.65-1.05 1.69-.92 2.69.98.08 1.98-.5 2.58-1.23z"/></svg><span>Скачать в<small>App Store</small></span></a>
       <p class="note">Для iPhone с iOS 16.4 и новее. Есть бесплатный тариф, расширенные функции по подписке.</p>
     </div>
     <div class="copy" data-l="en">
-      <h1>Pills on time, with a koala by your side</h1>
+      <h1>Pills on time, no missed doses</h1>
       <p class="lead">MedKoalu reminds you to take your medications and supplements. Marking a dose takes one tap, and a daily streak shows your routine is holding.</p>
       <a class="store" href="https://apps.apple.com/app/medkoalu/idXXXXXXXXX" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.37 12.54c-.02-2.2 1.8-3.26 1.88-3.31-1.02-1.5-2.61-1.7-3.18-1.73-1.35-.14-2.65.8-3.33.8-.7 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.19-1.54 2.67-.39 6.6 1.1 8.76.73 1.06 1.6 2.25 2.74 2.2 1.1-.04 1.52-.71 2.85-.71 1.33 0 1.7.71 2.87.69 1.19-.02 1.94-1.08 2.66-2.15.84-1.23 1.19-2.43 1.21-2.49-.03-.01-2.32-.89-2.35-3.56zM14.2 5.97c.61-.74 1.02-1.76.91-2.78-.88.04-1.94.59-2.57 1.32-.56.65-1.05 1.69-.92 2.69.98.08 1.98-.5 2.58-1.23z"/></svg><span>Download on the<small>App Store</small></span></a>
       <p class="note">For iPhone with iOS 16.4 or later. There is a free plan; extra features are by subscription.</p>
@@ -171,7 +187,7 @@
       <li><strong>Курсы лечения</strong><span>На неделю, месяц или год: каждый день, через день или раз в N дней. Несколько приёмов в день тоже.</span></li>
       <li><strong>Остаток таблеток</strong><span>Приложение считает, сколько осталось, и напомнит докупить заранее.</span></li>
       <li><strong>Название по штрих-коду</strong><span>Сканируешь упаковку, и название заполняется само. Названия можно скрыть на экране блокировки.</span></li>
-      <li><strong>Серия и статистика</strong><span>Видно, какие дни пропущены и какая неделя была лучшей. Коала радуется каждой отметке.</span></li>
+      <li><strong>Серия и статистика</strong><span>Видно, какие дни пропущены и какая неделя была лучшей.</span></li>
       <li><strong>Отчёт для врача</strong><span>PDF за 30 дней с приёмами и пропусками, чтобы показать на приёме.</span></li>
       <li><strong>Семья и друзья</strong><span>Общий список лекарств по приглашению, у каждого свой телефон. Друзьям видно только серию, названия лекарств не передаются.</span></li>
       <li><strong>Русский и английский</strong><span>Язык интерфейса переключается в настройках.</span></li>
@@ -181,7 +197,7 @@
       <li><strong>Treatment courses</strong><span>For a week, a month or a year: every day, every other day or every N days. Several doses a day too.</span></li>
       <li><strong>Pill count</strong><span>The app counts what is left and reminds you to buy more in advance.</span></li>
       <li><strong>Name from a barcode</strong><span>Scan the pack and the name fills in on its own. Names can be hidden on the lock screen.</span></li>
-      <li><strong>Streak and stats</strong><span>See which days were missed and which week was best. The koala cheers every mark.</span></li>
+      <li><strong>Streak and stats</strong><span>See which days were missed and which week was best.</span></li>
       <li><strong>Report for your doctor</strong><span>A 30-day PDF with doses taken and missed, to show at your appointment.</span></li>
       <li><strong>Family and friends</strong><span>A shared medication list by invitation, each person on their own phone. Friends only see your streak; medication names are never shared.</span></li>
       <li><strong>Russian and English</strong><span>Switch the interface language in Settings.</span></li>
