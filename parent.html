@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src https://xmbakqrxyviprxcfpabe.supabase.co https://challenges.cloudflare.com; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>MedKoalu: разрешение родителя</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MedKoalu">
+<meta property="og:title" content="Ребёнок просит разрешение в MedKoalu">
+<meta property="og:description" content="MedKoalu напоминает о лекарствах. Решите, можно ли ребёнку завести аккаунт и пользоваться ИИ.">
+<meta property="og:image" content="https://medkoalu.app/og-image.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<style>
+  :root { --bg: #E4EBF8; --ink: #0E1A2B; --muted: #4A5568; --accent: #2A4FD6; --card: #fff; --bad: #B3261E; --line: #7D8AA3; }
+  [hidden] { display: none !important; }
+  body { font-family: -apple-system, system-ui, sans-serif; margin: 0; padding: 40px 20px; background: var(--bg); color: var(--ink); }
+  main { max-width: 460px; margin: 0 auto; }
+  h1 { font-size: 24px; line-height: 1.25; margin: 0 0 12px; }
+  p { font-size: 16px; line-height: 1.5; color: var(--muted); margin: 0 0 12px; }
+  a { color: var(--accent); }
+  form { display: grid; gap: 12px; }
+  .opt { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border-radius: 16px; padding: 16px; cursor: pointer; }
+  .opt input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
+  .opt b { display: block; font-size: 17px; margin-bottom: 4px; color: var(--ink); }
+  .opt span { font-size: 15px; line-height: 1.45; color: var(--muted); }
+  .plain { background: none; padding: 4px 0; }
+  label.field { font-size: 15px; font-weight: 600; display: grid; gap: 6px; }
+  input.text { font: inherit; font-size: 17px; font-weight: 400; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); width: 100%; box-sizing: border-box; }
+  button { font: inherit; font-size: 17px; font-weight: 600; border: 0; border-radius: 999px; padding: 15px 20px; background: var(--accent); color: #fff; cursor: pointer; width: 100%; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.link { background: none; color: var(--accent); padding: 8px; }
+  .msg { font-size: 15px; line-height: 1.45; color: var(--bad); margin: 12px 0 0; }
+  small { display: block; margin-top: 20px; font-size: 14px; line-height: 1.5; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p id="intro"></p>
+
+  <form id="choose" hidden novalidate>
+    <label class="opt"><input type="checkbox" id="account"><span><b id="accT"></b><span id="accD"></span></span></label>
+    <label class="opt"><input type="checkbox" id="ai"><span><b id="aiT"></b><span id="aiD"></span></span></label>
+    <label class="opt plain"><input type="checkbox" id="adult"><span id="adultT"></span></label>
+    <label class="field"><span id="mailL"></span><input class="text" id="mail" type="email" autocomplete="email" inputmode="email"></label>
+    <div id="captcha"></div>
+    <button id="send" type="submit"></button>
+  </form>
+
+  <form id="confirm" hidden novalidate>
+    <label class="field"><span id="codeL"></span><input class="text" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>
+    <button id="save" type="submit"></button>
+    <button id="back" type="button" class="link"></button>
+  </form>
+
+  <p class="msg" id="msg" role="alert" hidden></p>
+  <small id="note" hidden></small>
+</main>
+<script>
+  // The page a child under 13 sends to a parent (src/parentPermission.ts). The key from the link stands after "#", so it
+  // never reaches the web server's logs. The parent confirms an email with a code and answers; the answer is stored by
+  // supabase/parent-permission.sql. Both keys below are public: they name the project and grant nothing by themselves.
+  var URL_ = 'https://xmbakqrxyviprxcfpabe.supabase.co', KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtYmFrcXJ4eXZpcHJ4Y2ZwYWJlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwNzA4MDYsImV4cCI6MjEwODY0NjgwNn0.ev9iImhZtlWCVXQlF_GMP6tqB1VJVM6HHiKu0cEK_ws', SITE_KEY = '0x4AAAAAAF8U3o73YP5Kvpx-';
+  var POLICY = '28.12.2026'; // the policy version the parent sees: LEGAL_VERSION.privacy in src/legal.ts
+
+  var en = !/^ru|^kk|^uk|^be/i.test(navigator.language || '');
+  var T = en ? {
+    doc: 'MedKoalu: parent’s permission',
+    title: 'Your child asks for permission',
+    intro: 'MedKoalu reminds about medications. The list and the reminders already work and stay on your child’s phone. The rest opens only if you allow it.',
+    accT: 'Account, friends and family',
+    accD: 'An account is created on our server. Friends see the nickname and the streak. If your child joins a shared family, medications and intake marks are stored on the server and seen by the family. Purchases open too. Technical reports about app crashes will go to the Sentry service.',
+    aiT: 'Sending data to AI',
+    aiD: 'Photos of packs and prescriptions, questions to the assistant, the medication list and intake marks go to Anthropic (the Claude model). Anthropic deletes them within 30 days. AI can be wrong and does not replace a doctor.',
+    adult: 'I am the parent or guardian of this child, I am over 18 and I accept the ',
+    policy: 'Privacy Policy', and: ' and the ', terms: 'Terms of Use',
+    mail: 'Your email, not the child’s', send: 'Get a code', sending: 'Sending…',
+    code: function (m) { return 'The code from the message to ' + m; }, save: 'Save the answer', saving: 'Saving…', back: 'Change the answer or the email',
+    note: 'Do not want to allow anything? Just close the page: without your answer nothing opens. Keep the link: you can change your mind here with the same email. To have your child’s data deleted from the server, write to ',
+    gone: 'The link does not work', goneP: 'It has expired or was replaced by a newer one. Ask your child to send a new link from the app.',
+    load: 'No connection', loadP: 'Check the internet and open the link again.',
+    done: 'Answer saved',
+    yesAll: 'The account and AI are allowed.', yesAcc: 'The account is allowed, AI is not.', no: 'Nothing is allowed. The medication list and the reminders keep working on the phone.',
+    after: ' The app learns about it when your child opens it.',
+    eMail: 'Check the email address.', eAdult: 'Tick that you are the parent or guardian.', eSend: 'The code was not sent. Try again in a minute.', eWait: 'Too many tries. Wait a few minutes.',
+    eCode: 'The code did not match or has expired.', eOther: 'This link was already answered from another email. Only that email can change the answer.', eSave: 'Not saved. Check the internet and try again.', eCap: 'The check did not pass. Try again.'
+  } : {
+    doc: 'MedKoalu: разрешение родителя',
+    title: 'Ребёнок просит разрешение',
+    intro: 'MedKoalu напоминает о лекарствах. Список и напоминания уже работают и остаются на телефоне ребёнка. Остальное откроется, только если вы разрешите.',
+    accT: 'Аккаунт, друзья и семья',
+    accD: 'На нашем сервере появится аккаунт. Друзья видят ник и серию дней. Если ребёнок вступит в общую семью, лекарства и отметки приёма будут храниться на сервере, их увидит семья. Покупки тоже откроются. Технические отчёты о сбоях приложения будут уходить в сервис Sentry.',
+    aiT: 'Отправка данных в ИИ',
+    aiD: 'Фото упаковок и рецептов, вопросы ассистенту, список лекарств и отметки приёма уходят в Anthropic (модель Claude). Anthropic удаляет их в течение 30 дней. ИИ может ошибаться и не заменяет врача.',
+    adult: 'Я родитель или опекун этого ребёнка, мне больше 18 лет, я принимаю ',
+    policy: 'Политику конфиденциальности', and: ' и ', terms: 'Условия использования',
+    mail: 'Ваша почта, не ребёнка', send: 'Получить код', sending: 'Отправляем…',
+    code: function (m) { return 'Код из письма на ' + m; }, save: 'Сохранить ответ', saving: 'Сохраняем…', back: 'Изменить ответ или почту',
+    note: 'Не хотите ничего разрешать? Просто закройте страницу: без ответа ничего не откроется. Сохраните ссылку: здесь можно передумать, с той же почтой. Чтобы удалить данные ребёнка с сервера, напишите на ',
+    gone: 'Ссылка не работает', goneP: 'Она истекла или её заменила новая. Попросите ребёнка отправить ссылку из приложения ещё раз.',
+    load: 'Нет связи', loadP: 'Проверьте интернет и откройте ссылку ещё раз.',
+    done: 'Ответ сохранён',
+    yesAll: 'Аккаунт и ИИ разрешены.', yesAcc: 'Аккаунт разрешён, ИИ нет.', no: 'Ничего не разрешено. Список лекарств и напоминания на телефоне продолжат работать.',
+    after: ' Приложение узнает об этом, когда ребёнок его откроет.',
+    eMail: 'Проверьте адрес почты.', eAdult: 'Отметьте, что вы родитель или опекун.', eSend: 'Код не отправился. Попробуйте через минуту.', eWait: 'Слишком много попыток. Подождите несколько минут.',
+    eCode: 'Код не подошёл или устарел.', eOther: 'По этой ссылке уже ответили с другой почты. Поменять ответ можно только с неё.', eSave: 'Не сохранилось. Проверьте интернет и попробуйте ещё раз.', eCap: 'Проверка не прошла. Попробуйте ещё раз.'
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var link = /^#[0-9a-f]{64}$/.test(location.hash) ? location.hash.slice(1) : '';
+  var token = '';      // the parent's sign-in, in memory only: gone when the page is closed
+  var tokenMail = '';  // the email it belongs to
+
+  function set(id, text) { $(id).textContent = text; }
+  function say(text) { $('msg').hidden = !text; set('msg', text || ''); }
+  function finish(title, text) {
+    $('choose').hidden = $('confirm').hidden = $('note').hidden = true;
+    say(''); set('title', title); set('intro', text);
+  }
+  function anchor(text, href) {
+    var a = document.createElement('a');
+    a.textContent = text; a.href = href; a.target = '_blank'; a.rel = 'noopener';
+    return a;
+  }
+
+  function post(path, body, bearer) {
+    return fetch(URL_ + path, {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + (bearer || KEY), 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.text().then(function (text) {
+        var j = null;
+        try { j = text ? JSON.parse(text) : null; } catch (e) { /* not JSON */ }
+        if (!r.ok) {
+          var err = new Error(String((j && (j.message || j.msg || j.error_code)) || r.status));
+          err.status = r.status;
+          throw err;
+        }
+        return j;
+      });
+    });
+  }
+
+  // the server may ask for the "are you a person" check before it sends a code (Cloudflare Turnstile)
+  function captcha() {
+    return new Promise(function (ok, bad) {
+      var draw = function () {
+        window.turnstile.render('#captcha', {
+          sitekey: SITE_KEY, language: en ? 'en' : 'ru',
+          callback: ok, 'error-callback': function () { bad(new Error('check')); return true; }
+        });
+      };
+      $('captcha').textContent = '';
+      if (window.turnstile) return draw();
+      window.onTurnstile = draw;
+      var s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstile';
+      s.onerror = function () { bad(new Error('check')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function sendCode(mail) {
+    var body = { email: mail, create_user: true, data: { lang: en ? 'en' : 'ru' } }; // the email template picks its language by this
+    return post('/auth/v1/otp', body).catch(function (e) {
+      if (e.status !== 400 || !/captcha/i.test(e.message)) throw e;
+      return captcha().then(function (t) {
+        body.gotrue_meta_security = { captcha_token: t };
+        return post('/auth/v1/otp', body);
+      }).finally(function () { $('captcha').textContent = ''; });
+    });
+  }
+
+  function saveAnswer() {
+    var acc = $('account').checked, ai = acc && $('ai').checked;
+    return post('/rest/v1/rpc/parent_answer', { p_link: link, p_account: acc, p_ai: ai, p_policy: POLICY }, token).then(function (r) {
+      if (r === 'saved') {
+        void post('/auth/v1/logout?scope=local', {}, token).catch(function () {});
+        token = '';
+        return finish(T.done, (ai ? T.yesAll : acc ? T.yesAcc : T.no) + T.after);
+      }
+      if (r === 'gone') return finish(T.gone, T.goneP);
+      say(r === 'other' ? T.eOther : T.eSave);
+    });
+  }
+
+  // AI works only with an account: a tick on AI ticks the account, taking the account away takes AI away
+  $('account').addEventListener('change', function () { if (!$('account').checked) $('ai').checked = false; });
+  $('ai').addEventListener('change', function () { if ($('ai').checked) $('account').checked = true; });
+
+  $('choose').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var mail = $('mail').value.trim().toLowerCase();
+    if (!$('adult').checked) return say(T.eAdult);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) return say(T.eMail);
+    say('');
+    $('send').disabled = true; set('send', T.sending);
+    // the email was already confirmed on this page: no second code for the same address
+    var step = token && tokenMail === mail ? saveAnswer() : sendCode(mail).then(function () {
+      token = ''; tokenMail = mail;
+      set('codeL', T.code(mail));
+      $('code').value = '';
+      $('choose').hidden = true; $('confirm').hidden = false;
+      $('code').focus();
+    });
+    step.catch(function (err) {
+      say(err.message === 'check' ? T.eCap : err.status === 429 ? T.eWait : token ? T.eSave : T.eSend);
+    }).finally(function () { $('send').disabled = false; set('send', T.send); });
+  });
+
+  $('confirm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var code = $('code').value.replace(/\D/g, '');
+    if (code.length < 6 && !token) return say(T.eCode);
+    say('');
+    $('save').disabled = true; set('save', T.saving);
+    var signed = token ? Promise.resolve() : post('/auth/v1/verify', { type: 'email', email: tokenMail, token: code }).then(function (r) {
+      token = (r && r.access_token) || '';
+      if (!token) throw new Error('no session');
+    });
+    signed.then(saveAnswer).catch(function (err) {
+      say(err.status === 429 ? T.eWait : !token && err.status ? T.eCode : T.eSave);
+    }).finally(function () { $('save').disabled = false; set('save', T.save); });
+  });
+
+  $('back').addEventListener('click', function () {
+    say(''); $('confirm').hidden = true; $('choose').hidden = false;
+  });
+
+  document.documentElement.lang = en ? 'en' : 'ru';
+  document.title = T.doc;
+  set('title', T.title); set('intro', T.intro);
+  set('accT', T.accT); set('accD', T.accD); set('aiT', T.aiT); set('aiD', T.aiD);
+  $('adultT').append(T.adult, anchor(T.policy, 'https://privacy.medkoalu.app'), T.and, anchor(T.terms, 'https://terms.medkoalu.app'), '.');
+  set('mailL', T.mail); set('send', T.send); set('save', T.save); set('back', T.back);
+  set('note', T.note + 'beks0928.studio@gmail.com.');
+
+  if (!link) finish(T.gone, T.goneP);
+  else post('/rest/v1/rpc/parent_look', { p_link: link }).then(function (r) {
+    if (!r) return finish(T.gone, T.goneP);
+    $('account').checked = !!r.account; $('ai').checked = !!r.ai;
+    $('choose').hidden = false; $('note').hidden = false;
+  }, function () { finish(T.load, T.loadP); });
+</script>
+</body>
+</html>
