@@ -2,7 +2,7 @@
 
 # Политика конфиденциальности MedKoalu
 
-Версия от 28.12.2026. Контакт: beks0928.studio@gmail.com
+Версия от 29.12.2026. Контакт: info@medkoalu.app
 
 ## Коротко
 
@@ -20,7 +20,7 @@ MedKoalu хранит ваши лекарства и отметки приёма
 
 3. Фото упаковки. Отправляется, только если название не нашлось на телефоне и вы дали согласие (см. раздел «Камера»).
 
-4. Почта (только если вы её указали, этот шаг можно пропустить). Почта сохраняется на нашем сервере, чтобы подтвердить её по ссылке из письма. Если вы отметили галочку «Присылать ежемесячный отчёт», мы раз в месяц присылаем письмо с итогами: сколько доз по расписанию и сколько отмечено, число идеальных дней и серия. Для этого эти числа хранятся на нашем сервере до удаления аккаунта. Названия лекарств в письма и на сервер для отчёта не попадают. Письма отправляет почтовый сервис (Google Gmail или сервис рассылок). Отключить отчёт можно переключателем в настройках или ссылкой «Отписаться» в письме. Телефон мы не просим никогда.
+4. Почта (только если вы её указали, этот шаг можно пропустить). Почта сохраняется на нашем сервере, чтобы подтвердить её кодом из письма. Если вы отметили галочку «Присылать ежемесячный отчёт», мы раз в месяц присылаем письмо с итогами: сколько доз по расписанию и сколько отмечено, число идеальных дней и серия. Для этого эти числа хранятся на нашем сервере до удаления аккаунта. Названия лекарств в письма и на сервер для отчёта не попадают. Письма отправляет почтовый сервис (Google Gmail или сервис рассылок). Отключить отчёт можно переключателем в настройках или ссылкой «Отписаться» в письме. Телефон мы не просим никогда.
 
 5. Общая семья (только если вы создали семью или вступили по приглашению и дали отдельное согласие). Лекарства (названия, дозировки, расписание, курсы, остаток) и отметки приёма хранятся на нашем сервере и видны всем участникам вашей семьи, включая детей. Им видно и ваше фото профиля, если вы его поставили (пункт 2). По умолчанию участники могут менять и отмечать ваши лекарства: это можно запретить для каждого человека или для всех сразу в настройках семьи. Если вы удаляете лекарство, его данные и отметки сразу стираются с сервера. Если вы выходите из семьи или вас убирают, все ваши лекарства стираются с сервера. Отдельно вы решаете, может ли ассистент семьи использовать ваши лекарства. Если вы разрешите, а участник семьи попросит ассистента о том, на что нельзя ответить без ИИ (например, сводку о вас), ваши имя, лекарства и отметки уйдут в Anthropic (пункт 9). Без вашего разрешения приложение их не отправляет. Ваш ответ хранится на нашем сервере и передаётся телефонам семьи; поменять его можно в любой момент в разделе «Семья». У тех, кто не в семье, лекарства хранятся только на телефоне.
 
@@ -58,7 +58,7 @@ MedKoalu хранит ваши лекарства и отметки приёма
 
 # Privacy Policy for MedKoalu
 
-Version of 28.12.2026. Contact: beks0928.studio@gmail.com
+Version of 29.12.2026. Contact: info@medkoalu.app
 
 ## In short
 
@@ -76,7 +76,7 @@ Medication names, doses, schedules and courses, pill counts, intake marks and th
 
 3. Pack photo. It is sent only when the name is not found on the phone and you have agreed (see Camera).
 
-4. Email (only if you give one, this step can be skipped). The email is stored on our server to confirm it with a link in a message. If you tick "Send a monthly report", once a month we send a message with totals: doses scheduled and marked, perfect days and streak. For this the numbers are kept on our server until you delete the account. Medication names never reach the messages or the server for the report. Messages are sent by a mail service (Google Gmail or a mailing service). You can turn the report off with the switch in Settings or the "Unsubscribe" link in the message. We never ask for a phone number.
+4. Email (only if you give one, this step can be skipped). The email is stored on our server to confirm it with a code in a message. If you tick "Send a monthly report", once a month we send a message with totals: doses scheduled and marked, perfect days and streak. For this the numbers are kept on our server until you delete the account. Medication names never reach the messages or the server for the report. Messages are sent by a mail service (Google Gmail or a mailing service). You can turn the report off with the switch in Settings or the "Unsubscribe" link in the message. We never ask for a phone number.
 
 5. Shared family (only if you create a family or join by invitation and give separate consent). Medications (names, doses, schedules, courses, pill counts) and intake marks are stored on our server and visible to everyone in your family, including children. They also see your profile photo if you have set one (item 2). By default members can change and mark your medications: you can forbid this for each person or for everyone in the family settings. When you delete a medication, its data and marks are erased from the server at once. If you leave the family or are removed, all your medications are erased from the server. You decide separately whether the family's assistant may use your medications. If you allow it and a family member asks the assistant for something that cannot be answered without AI (for example, a summary about you), your name, medications and marks are sent to Anthropic (item 9). Without your permission the app does not send them. Your answer is stored on our server and passed to the family's phones; you can change it at any time in Family. For people who are not in a family, medications are stored on the phone only.
 

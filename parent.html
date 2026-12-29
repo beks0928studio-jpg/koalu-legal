@@ -65,7 +65,7 @@
   // never reaches the web server's logs. The parent confirms an email with a code and answers; the answer is stored by
   // supabase/parent-permission.sql. Both keys below are public: they name the project and grant nothing by themselves.
   var URL_ = 'https://xmbakqrxyviprxcfpabe.supabase.co', KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtYmFrcXJ4eXZpcHJ4Y2ZwYWJlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwNzA4MDYsImV4cCI6MjEwODY0NjgwNn0.ev9iImhZtlWCVXQlF_GMP6tqB1VJVM6HHiKu0cEK_ws', SITE_KEY = '0x4AAAAAAF8U3o73YP5Kvpx-';
-  var POLICY = '28.12.2026'; // the policy version the parent sees: LEGAL_VERSION.privacy in src/legal.ts
+  var POLICY = '29.12.2026'; // the policy version the parent sees: LEGAL_VERSION.privacy in src/legal.ts
 
   var en = !/^ru|^kk|^uk|^be/i.test(navigator.language || '');
   var T = en ? {
@@ -238,7 +238,7 @@
   set('accT', T.accT); set('accD', T.accD); set('aiT', T.aiT); set('aiD', T.aiD);
   $('adultT').append(T.adult, anchor(T.policy, 'https://privacy.medkoalu.app'), T.and, anchor(T.terms, 'https://terms.medkoalu.app'), '.');
   set('mailL', T.mail); set('send', T.send); set('save', T.save); set('back', T.back);
-  set('note', T.note + 'beks0928.studio@gmail.com.');
+  set('note', T.note + 'info@medkoalu.app.');
 
   if (!link) finish(T.gone, T.goneP);
   else post('/rest/v1/rpc/parent_look', { p_link: link }).then(function (r) {
