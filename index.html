@@ -1,16 +1,18 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>MedKoalu: напоминания о лекарствах</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://xmbakqrxyviprxcfpabe.supabase.co; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#DCE5F7">
 <meta name="description" content="Напоминает принять лекарства и добавки и показывает, что уже выпито сегодня. Приём отмечается одним касанием прямо в уведомлении.">
-<title>MedKoalu: напоминания о лекарствах</title>
 <link rel="canonical" href="https://medkoalu.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MedKoalu">
 <meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
 <meta property="og:url" content="https://medkoalu.app/">
 <meta property="og:title" content="MedKoalu: напоминания о лекарствах">
 <meta property="og:description" content="Напоминает принять лекарства и добавки и показывает, что уже выпито сегодня. Приём отмечается одним касанием прямо в уведомлении.">
@@ -21,230 +23,513 @@
 <meta property="og:image:alt" content="Логотип MedKoalu и надпись «Напоминания о лекарствах»">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://medkoalu.app/og-image.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <style>
-  :root {
-    --bg-top: #B7DAFF;
-    --bg-bottom: #EDF6FF;
-    --ink: #0E1A2B;
-    --ink-muted: #53647C;
-    --card: #1C1C1E;
-    --card-text: #FFFFFF;
-    --card-muted: #9C9CA4;
-    --accent: #3B82F6;
-    --accent-light: #70B6FF;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    font-family: -apple-system, system-ui, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
-    font-size: 17px;
-    line-height: 1.55;
-    color: var(--ink);
-    background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 620px, var(--bg-bottom) 100%) no-repeat, var(--bg-bottom);
-    padding-left: max(20px, env(safe-area-inset-left, 0px));
-    padding-right: max(20px, env(safe-area-inset-right, 0px));
-  }
-  img { max-width: 100%; display: block; }
-  a { color: var(--accent); transition: transform 0.12s ease, opacity 0.12s ease; }
-  a:active { transform: scale(0.97); opacity: 0.7; }
-  .store { transition: transform 0.12s ease, background-color 0.12s ease; }
-  .store:active { transform: scale(0.96); background: #000; }
-  :focus-visible { outline: 3px solid var(--accent-light); outline-offset: 3px; border-radius: 6px; }
+@font-face{font-family:Rubik;src:url(fonts/rubik-cyrillic-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Rubik;src:url(fonts/rubik-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* цвета из src/theme.ts приложения */
+:root{--navy:#141A2E;--raised:#232B47;--line:#2E3858;--blue:#2A4FD6;--sky:#92A9FF;--ink:#0E1A2B;--mute:#53647C;--cmute:#9AA3C0;--ground:#E4EBF8;--top:#DCE5F7;--pale:#F6F8FD;--rule:#C6D1E8;--deep:linear-gradient(180deg,#1B2440 0%,#2A4FD6 62%);--out:cubic-bezier(.23,1,.32,1);--move:cubic-bezier(.77,0,.175,1);--gut:max(20px,calc((100vw - 1160px)/2))}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;color-scheme:light;background:var(--ground);color:var(--ink);font:400 17px/1.55 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,Arial,sans-serif;overflow-wrap:break-word}
+html[lang=ru] [data-l=en],html[lang=en] [data-l=ru]{display:none!important}
+img,svg{display:block;max-width:100%}
+img{height:auto}
+h1,h2,h3,.brand{font-family:Rubik,system-ui,sans-serif;letter-spacing:-.015em;text-wrap:balance}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+h2{font-size:clamp(28px,4.2vw,42px);line-height:1.1;font-weight:800}
+h3{font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.005em}
+p{text-wrap:pretty}
+a{color:var(--blue);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+.dark :focus-visible,footer :focus-visible{outline-color:#fff}
+section,header,footer{padding-inline:var(--gut)}
+section{padding-block:clamp(56px,8vw,104px);scroll-margin-top:64px}
+.sub{color:var(--mute);max-width:62ch;margin-top:14px;font-size:18px}
+/* header */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--top);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:8px 24px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;color:var(--ink);text-decoration:none;min-height:44px;margin-right:auto}
+.k{height:28px;width:auto}
+nav{display:flex;gap:22px}
+nav a{color:var(--ink);text-decoration:none;font-size:16px;display:flex;align-items:center;min-height:44px;white-space:nowrap}
+@media(hover:hover) and (pointer:fine){nav a:hover,summary:hover{color:var(--blue)}}
+.sw{display:flex;background:#C9D6F2;border-radius:12px;padding:2px}
+.sw button{font-family:inherit;font-size:14px;font-weight:600;line-height:1;border:0;background:none;color:#3F4F68;min-width:44px;min-height:40px;border-radius:10px;cursor:pointer;transition:transform .16s var(--out)}
+html[lang=ru] .sw [data-set=ru],html[lang=en] .sw [data-set=en]{background:#fff;color:var(--ink)}
+@media(max-width:860px){nav{display:none}}
+/* hero */
+.hero{background:linear-gradient(180deg,var(--top),var(--pale));padding-block:clamp(40px,6vw,76px);overflow:hidden;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(38px,5.4vw,66px);line-height:1.04;font-weight:800}
+.lead{font-size:clamp(18px,1.7vw,21px);line-height:1.5;color:#33435C;margin-top:20px;max-width:34em}
+.soon{display:inline-flex;align-items:center;gap:12px;margin-top:28px;background:var(--blue);color:#fff;border-radius:18px;padding:15px 22px;font-weight:600;font-size:18px}
+.soon svg{width:22px;height:22px;flex:none}
+.facts{margin-top:18px;color:var(--mute);font-size:16px;max-width:36em}
+.stage{position:relative;display:grid;justify-items:center;min-width:0}
+.branch{position:absolute;width:min(620px,150%);max-width:none;top:-90px;right:-150px}
+.phone{position:relative;width:min(284px,78vw);background:#0E1A2B;border-radius:46px;padding:9px;box-shadow:0 22px 48px rgba(20,26,46,.24)}
+.screen{position:relative;border-radius:38px;overflow:hidden;background:var(--ground)}
+.screen img{width:100%}
+.frames{aspect-ratio:721/1568}
+.frames img{position:absolute;inset:0;transform:translate3d(100%,0,0);user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+.frames img.on{transform:none}
+.swipe{touch-action:pan-y pinch-zoom;cursor:grab}
+.swipe.held{cursor:grabbing}
+.soft .frames img{transition:opacity .35s ease}
+.player{position:relative;display:grid;grid-template-columns:44px auto 44px;align-items:center;justify-content:center;margin-top:10px}
+.dots{grid-column:2;display:flex}
+.dots button{border:0;background:none;padding:0;width:30px;height:44px;display:grid;place-items:center;cursor:pointer}
+.dots i{display:block;width:9px;height:9px;border-radius:50%;background:#2A4FD6;opacity:.28;transition:transform .16s var(--out)}
+.dots .on i{opacity:1}
+.dots button:active i{transform:scale(.8)}
+.play{grid-column:3;width:44px;height:44px;border:0;background:none;color:var(--mute);cursor:pointer;display:grid;place-items:center;padding:0;transition:transform .16s var(--out)}
+.play svg{width:15px;height:15px}
+.play .go,.paused .play .stop{display:none}.paused .play .go{display:block}
+.play:active,.sw button:active{transform:scale(.94)}
+.cap{position:relative;display:grid;width:min(340px,100%);text-align:center;font-size:17px;line-height:1.4;font-weight:600}
+.cap p{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}
+.cap p.on{opacity:1;visibility:visible;transition:opacity .25s ease .08s}
+.fine{position:relative;font-size:14px;line-height:1.45;color:var(--mute);width:min(380px,100%);margin-top:16px;text-align:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);gap:44px;padding-top:40px}.branch{width:480px;top:-70px;right:-130px}}
+/* steps */
+#how{background:var(--pale)}
+.steps{list-style:none;background:var(--navy);color:#fff;border-radius:26px;padding:clamp(26px,3.4vw,44px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:36px}
+.steps p{color:var(--cmute);margin-top:8px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+/* feature rows */
+#features{background:#fff}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,80px);align-items:center;margin-top:clamp(36px,5vw,64px)}
+.row.flip .pic{order:2}
+.pic{min-width:0}
+.panel{background:var(--deep);border-radius:28px;padding:40px 20px 0;display:grid;justify-items:center;overflow:hidden}
+.panel .phone{border-radius:46px 46px 0 0;padding-bottom:0;box-shadow:none}
+.panel .screen{border-radius:38px 38px 0 0}
+.crop{aspect-ratio:721/1330;overflow:hidden}
+figcaption{font-size:14px;line-height:1.45;color:var(--mute);margin-top:12px}
+.row h3{font-family:Rubik,system-ui,sans-serif;font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.15}
+.row p+p,.row h3+*{margin-top:14px}
+.row .txt p{color:var(--mute);font-size:18px}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr)}.row.flip .pic{order:0}}
+.list{padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 40px;margin-top:clamp(48px,6vw,80px)}
+.list li{border-top:1px solid var(--rule);padding-top:18px}
+.list p{color:var(--mute);margin-top:6px}
+@media(max-width:900px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.list{grid-template-columns:minmax(0,1fr);gap:22px}}
+/* family */
+.dark{background:var(--navy);color:#fff}
+.dark .sub,.dark p{color:#B9C1DA}
+.fam{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center}
+.frag{border-radius:28px;overflow:hidden;background:var(--ground);padding:10px}
+.frag img{width:100%}
+.dark figcaption{color:var(--cmute)}
+.sees{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 32px;margin-top:30px}
+.sees h3{font-size:18px}.sees p{margin-top:6px;font-size:16px}
+@media(max-width:860px){.fam{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){.sees{grid-template-columns:minmax(0,1fr)}}
+/* trust */
+.trust{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,88px);align-items:start}
+.trust ul{padding:0;list-style:none;margin-top:28px;display:grid;gap:16px}
+.trust ul li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start}
+.trust ul svg{width:24px;height:24px;margin-top:1px}
+.photos{background:#fff;border-radius:28px;padding:clamp(22px,3vw,34px)}
+.photos dl{margin-top:8px}
+.photos dt{font-weight:700;margin-top:18px;padding-top:18px;border-top:1px solid var(--rule)}
+.photos dt:first-child{border:0;padding-top:0}
+.photos dd{color:var(--mute);margin-top:4px;font-size:16px}
+.more{margin-top:26px}
+@media(max-width:860px){.trust{grid-template-columns:minmax(0,1fr)}}
+/* price */
+#price{background:#fff}
+/* faq */
+#faq{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:28px clamp(32px,6vw,80px);align-items:start}
+details{border-top:1px solid var(--rule)}
+details:last-child{border-bottom:1px solid var(--rule)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:16px;align-items:center;min-height:60px;padding:16px 0;font-weight:650;font-size:18px;line-height:1.35}
+summary::-webkit-details-marker{display:none}
+summary svg{width:20px;height:20px;transition:transform .28s var(--move)}
+details[open] summary svg{transform:rotate(90deg)}
+@supports(interpolate-size:allow-keywords){details{interpolate-size:allow-keywords}details::details-content{height:0;overflow:clip;transition:height .28s var(--out),content-visibility .28s allow-discrete}details[open]::details-content{height:auto}}
+details>p,details>div{color:var(--mute);padding:0 36px 20px 0;max-width:62ch}
+@media(max-width:860px){#faq{grid-template-columns:minmax(0,1fr)}}
+/* closing */
+.end{background:linear-gradient(180deg,var(--top),var(--pale));display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(28px,6vw,80px);align-items:center;justify-content:center}
+.end img{width:260px;max-width:100%;justify-self:center}
+@media(max-width:700px){.end{grid-template-columns:minmax(0,1fr)}.end img{width:170px;justify-self:start}}
+.mail{font-weight:600;white-space:nowrap;user-select:all}
+footer{background:var(--navy);color:#B9C1DA;padding-block:36px max(36px,env(safe-area-inset-bottom));font-size:16px}
+footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px}
+.fl{display:flex;flex-wrap:wrap;gap:0 24px;margin-top:10px}
+/* support */
+.help{max-width:760px}
+.help h1{font-size:clamp(32px,5vw,48px);line-height:1.08;font-weight:800}
+.help h2{font-size:22px;line-height:1.25;margin-top:36px;font-weight:700}
+.help p{color:var(--mute);margin-top:10px;max-width:64ch}
+.help .box{display:inline-block;background:#fff;border-radius:16px;padding:14px 20px;color:var(--ink);font-size:19px;margin-top:20px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}details::details-content{transition:none!important}.play,.sw button,.dots i{transition:none}}
 
-  .wrap { max-width: 1040px; margin: 0 auto; }
-  section { padding-block: 56px; }
-  h1, h2, h3 { text-wrap: balance; line-height: 1.15; margin: 0; }
-  h1 { font-size: clamp(36px, 6vw, 60px); letter-spacing: -0.02em; font-weight: 800; }
-  h2 { font-size: clamp(26px, 4vw, 36px); letter-spacing: -0.015em; font-weight: 750; margin-bottom: 24px; }
-  h3 { font-size: 19px; font-weight: 700; margin: 28px 0 8px; }
-  p { margin: 0 0 14px; color: var(--ink-muted); max-width: 68ch; }
-  .lead { font-size: clamp(18px, 2.2vw, 21px); color: var(--ink); max-width: 36ch; }
-
-  header.top { padding-block: 22px; }
-  header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-  .brand { font-weight: 800; font-size: 19px; color: var(--ink); text-decoration: none; }
-  nav.links { display: flex; gap: 6px 18px; flex-wrap: wrap; }
-  nav.links a { color: var(--ink-muted); text-decoration: none; font-size: 15px; }
-  nav.links a:hover { color: var(--ink); }
-
-  .hero .wrap { display: grid; grid-template-columns: 1fr 340px; gap: 40px; align-items: center; }
-  .hero .copy { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
-  .hero .art { min-width: 0; }
-  .hero .art img { width: 100%; max-width: 340px; margin-inline: auto; height: auto; }
-
-  .store {
-    display: inline-flex; align-items: center; gap: 12px;
-    align-self: flex-start;
-    background: var(--ink); color: #fff; text-decoration: none;
-    padding: 14px 22px 14px 18px; border-radius: 999px;
-    font-weight: 600; font-size: 17px;
-    box-shadow: 0 10px 30px rgba(14, 26, 43, 0.18);
-  }
-  .store:hover { background: #1d2a40; }
-  .store svg { width: 22px; height: 22px; flex: none; }
-  .store small { display: block; font-size: 12px; font-weight: 500; color: var(--card-muted); line-height: 1.2; }
-  .note { font-size: 14px; color: var(--ink-muted); margin: 0; }
-
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
-  .cards li {
-    background: var(--card); color: var(--card-text);
-    border-radius: 22px; padding: 22px 22px 24px;
-    font-size: 16px; line-height: 1.5;
-  }
-  .cards li strong { display: block; font-size: 18px; margin-bottom: 6px; font-weight: 700; }
-  .cards li span { color: var(--card-muted); }
-
-  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
-  .steps li {
-    background: rgba(255, 255, 255, 0.7); border-radius: 22px; padding: 22px;
-    border: 1px solid rgba(14, 26, 43, 0.08);
-  }
-  .steps li h3 { margin: 0 0 6px; color: var(--ink); }
-  .steps li p { margin: 0; font-size: 16px; }
-  .steps .n { display: inline-block; font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 10px; letter-spacing: 0.04em; }
-
-  .privacy-band { background: var(--card); color: var(--card-text); border-radius: 28px; padding: 36px clamp(22px, 4vw, 44px); }
-  .privacy-band h2 { color: #fff; }
-  .privacy-band p { color: var(--card-muted); }
-  .privacy-band a { color: var(--accent-light); }
-
-
-  footer { padding-block: 36px 48px; border-top: 1px solid rgba(14, 26, 43, 0.12); font-size: 14px; color: var(--ink-muted); }
-  footer p { font-size: 14px; margin-bottom: 8px; }
-
-  @media (max-width: 760px) {
-    .hero .wrap { grid-template-columns: 1fr; gap: 28px; }
-    .hero .art { order: -1; }
-    .hero .art img { max-width: 240px; }
-    section { padding-block: 40px; }
-    .store { align-self: stretch; justify-content: center; }
-  }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  html[lang="en"] [data-l="ru"], html[lang="ru"] [data-l="en"] { display: none !important; }
-  #lg { display: none; position: fixed; inset: 0; z-index: 99; background: #EDF6FF; align-items: center; justify-content: center; flex-direction: column; gap: 22px; padding: 24px; text-align: center; color: #0E1A2B; font-family: -apple-system, system-ui, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; }
-  html.ask #lg { display: flex; }
-  html.ask body { overflow: hidden; }
-  #lg p { margin: 0; font-size: 20px; font-weight: 600; color: #0E1A2B; max-width: none; }
-  #lg .opts { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-  #lg button { font: inherit; font-size: 18px; font-weight: 600; padding: 14px 28px; min-width: 150px; border: 0; border-radius: 14px; background: #1C1C1E; color: #fff; cursor: pointer; transition: transform 0.12s ease, background-color 0.12s ease; }
-  #lg button:active { transform: scale(0.96); background: #000; }
-  .sw { display: inline-flex; border: 1px solid #B7C6DB; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,0.6); }
-  .sw button { font: inherit; font-size: 13px; font-weight: 600; padding: 6px 12px; border: 0; background: transparent; color: #53647C; cursor: pointer; transition: transform 0.12s ease, opacity 0.12s ease; }
-  .sw button:active { transform: scale(0.94); opacity: 0.7; }
-  html[lang="ru"] .sw [data-set="ru"], html[lang="en"] .sw [data-set="en"] { background: #3B82F6; color: #fff; }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
-  .bar .back { margin-bottom: 0; }
+/* нажатия слегка пружинят */
+:root{--spring:cubic-bezier(.34,1.45,.5,1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:16px;min-height:52px;padding:0 24px;background:var(--blue);color:#fff;font-weight:600;font-size:18px;line-height:1.2;font-family:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation;transition:transform .45s var(--spring),background-color .16s ease}
+.btn:active,.pickers button:active,.tiers thead button:active{transform:scale(.955);transition-duration:.1s}
+@media(hover:hover) and (pointer:fine){.btn:hover{background:#2143BE}}
+.hero>div:first-child{position:relative;z-index:1}
+.go-line{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:28px}
+.status{display:inline-flex;align-items:center;gap:10px;font-weight:600;color:#33435C}
+.status svg{width:20px;height:20px;flex:none;color:var(--blue)}
+/* живой показ */
+.show{position:relative;display:grid;justify-items:center;min-width:0}
+.show .screen{aspect-ratio:721/1500;background:linear-gradient(180deg,#1B2440 0%,#2A4FD6 88%);color:#fff;display:block;font-family:inherit}
+.clock{text-align:center;padding-top:54px;transition:transform .7s var(--out),opacity .4s ease}
+.clock b{display:block;font:600 72px/1 Rubik,system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.clock span{font-size:16px;font-weight:500;color:#DCE4FF}
+.note{position:absolute;left:10px;right:10px;top:206px;background:#EDF1FB;color:var(--ink);border-radius:24px;padding:14px;transition:transform .7s var(--out),opacity .35s ease}
+.note-h{display:grid;grid-template-columns:38px minmax(0,1fr);gap:0 11px;align-items:center;text-align:left}
+.ic{grid-row:1/3;width:38px;height:38px;border-radius:10px;background:#fff;display:grid;place-items:center}
+.ic .k{height:24px}
+.note-h strong{font-size:16px;line-height:1.25;font-weight:650}
+.note-h small{font-size:14px;line-height:1.35;color:#46566E}
+.act{position:relative;display:grid;margin-top:12px}
+.act>*{grid-area:1/1}
+.act .btn{width:100%;min-height:46px;border-radius:14px;font-size:17px;transition:transform .45s var(--spring),opacity .2s ease,background-color .16s ease,visibility 0s}
+.act .done{display:flex;align-items:center;justify-content:center;gap:9px;font-weight:650;font-size:16px;opacity:0;transform:scale(.9);transition:opacity .2s ease,transform .5s var(--spring)}
+.tick{width:26px;height:26px;border-radius:50%;background:#3DBE8B;display:grid;place-items:center;flex:none}
+.tick svg{width:16px;height:16px}
+.tick path{stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .38s var(--out) .12s}
+.finger{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-14px 0 0 24px;border-radius:50%;background:rgba(20,26,46,.34);border:2px solid rgba(255,255,255,.85);opacity:0;transform:translate3d(38px,54px,0) scale(1.15);transition:transform .55s var(--move),opacity .25s ease;pointer-events:none}
+.today{position:absolute;left:0;right:0;bottom:0;height:66%;background:var(--ground);color:var(--ink);border-radius:28px 28px 0 0;padding:22px 14px 0;transform:translate3d(0,102%,0);transition:transform .75s var(--out);text-align:left}
+.today h3{font:700 22px/1.2 Rubik,system-ui,sans-serif;padding:0 4px}
+.today ul{list-style:none;padding:0;margin-top:14px;display:grid;gap:9px}
+.today li{background:var(--navy);color:#fff;border-radius:18px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) 26px;gap:0 10px;align-items:center}
+.today li strong{font-size:15px;font-weight:650;line-height:1.3}
+.today li small{font-size:14px;color:var(--cmute);grid-area:2/1}
+.today li i{grid-area:1/2/3/3;width:26px;height:26px;border-radius:50%;border:2px solid #56618A}
+.today li .tick{grid-area:1/2/3/3;transform:scale(0);transition:transform .5s var(--spring) .55s}
+.today li .tick path{transition-delay:.75s}
+.show[data-step="0"] .note{transform:translate3d(0,-40px,0) scale(.96);opacity:0}
+.show[data-step="2"] .finger{opacity:1;transform:translate3d(0,0,0) scale(.85)}
+.show[data-step="2"] .act .btn{transform:scale(.955)}
+.show[data-step="3"] .act .btn,.show[data-step="4"] .act .btn,.show[data-step="0"] .act .btn{opacity:0;visibility:hidden}
+.show[data-step="3"] .done,.show[data-step="4"] .done{opacity:1;transform:none}
+.show[data-step="3"] .done path,.show[data-step="4"] .done path,.show[data-step="4"] .today path{stroke-dashoffset:0}
+.show[data-step="4"] .today{transform:none}
+.show[data-step="4"] .today .tick{transform:none}
+.show[data-step="4"] .clock{transform:translate3d(0,-26px,0);opacity:.0}
+.show[data-step="4"] .note{transform:translate3d(0,-150px,0)}
+.under{position:relative;display:flex;align-items:center;gap:6px;margin-top:12px;font-weight:600;font-size:17px;line-height:1.4}
+.under .play{flex:none}
+.show .fine{margin-top:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* рецепт превращается в список */
+#rx{background:#fff;padding-block:clamp(56px,8vw,104px) 0}
+.track{position:relative}
+.live .track{height:calc(100svh + 1150px)}
+.desk{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,6vw,88px);align-items:center;padding-block:36px clamp(56px,8vw,104px)}
+.live .desk{position:sticky;top:64px;height:calc(100svh - 64px);padding-block:16px}
+.paper{position:relative;background:#FBFCFF;border:1px solid var(--rule);border-radius:6px;padding:clamp(18px,2.6vw,34px);box-shadow:0 18px 40px rgba(20,26,46,.13);rotate:-1.6deg;overflow:hidden;max-width:460px;width:100%;justify-self:center}
+.paper h3{font-size:clamp(18px,2vw,24px)}
+.paper>small{display:block;font-size:14px;color:var(--mute);margin-top:4px}
+.paper ol{list-style:none;padding:0;margin-top:clamp(10px,1.6vw,22px);display:grid;gap:clamp(6px,1vw,14px)}
+.paper li{position:relative;padding:8px 10px;margin-inline:-10px;z-index:0}
+.paper li::before{content:"";position:absolute;inset:0;background:#D3DDFB;border-radius:8px;transform:scaleX(1);transform-origin:left;transition:transform .5s var(--out);z-index:-1}
+.live .paper li:not(.read)::before{transform:scaleX(0)}
+.paper strong{display:block;font:600 clamp(16px,1.6vw,20px)/1.3 Rubik,system-ui,sans-serif}
+.paper li small{font-size:clamp(14px,1.2vw,16px);color:#46566E}
+.paper .smudge strong,.paper .smudge small{filter:blur(.9px)}
+.beam{position:absolute;left:0;right:0;top:0;height:3px;background:var(--blue);opacity:0;will-change:transform}
+.live .beam.on{opacity:1}
+.found{min-width:0;width:100%;max-width:520px;justify-self:center}
+.found .say{font:700 clamp(18px,2vw,24px)/1.25 Rubik,system-ui,sans-serif;min-height:1.3em}
+.meds{list-style:none;padding:0;margin-top:16px;display:grid;gap:10px}
+.med{background:var(--navy);color:#fff;border-radius:20px;padding:14px 16px;transition:transform .65s var(--out),opacity .4s ease,background-color .25s ease}
+.live .med:not(.in){opacity:0;transform:translate3d(-60px,0,0)}
+.med-h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}
+.med-h strong{font-size:18px;font-weight:650;line-height:1.3}
+.med-h small{font-size:15px;line-height:1.4;color:var(--cmute);grid-area:2/1}
+.med .st{grid-row:1/3;grid-column:2;display:grid;place-items:center}
+.med .st>*{grid-area:1/1}
+.med .st{justify-items:end}
+.med .tick{transform:scale(0);transition:transform .5s var(--spring)}
+.med .chk{font-size:14px;font-weight:600;color:var(--sky)}
+.med .off{font-size:14px;color:var(--cmute);display:none}
+.med.yes .tick{transform:none}.med.yes .tick path{stroke-dashoffset:0}
+.med.yes .chk,.med.no .chk{display:none}
+.med.no .off{display:block}
+.med.no .med-h strong{color:var(--cmute)}
+.ask{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .4s var(--out),visibility 0s .4s}
+.med.now .ask{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .4s var(--out),visibility 0s}
+.ask>div{overflow:hidden;min-height:0}
+.warn{margin-top:10px;font-size:15px;line-height:1.4;color:#FFD08A}
+.two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.two .btn{min-height:46px;font-size:16px;padding:0 10px;border-radius:14px}
+.btn.quiet{background:var(--raised)}
+@media(hover:hover) and (pointer:fine){.btn.quiet:hover{background:var(--line)}}
+.found .fine{text-align:left;width:auto;margin-top:12px}
+.again{background:none;border:0;padding:0;font-weight:600;font-size:16px;line-height:1.4;font-family:inherit;color:var(--blue);text-decoration:underline;text-underline-offset:3px;min-height:44px;cursor:pointer}
+.again[hidden]{display:none}
+@media(max-width:760px){.desk{grid-template-columns:minmax(0,1fr);gap:14px;align-content:center}.live .desk{padding-block:8px}.paper{padding:12px 18px}.paper li{padding-block:3px}.paper>small,.paper li small{display:none}.med-h strong{font-size:17px}.med-h small{font-size:14px}.meds{margin-top:10px;gap:8px}.med{padding:11px 14px}.found{min-height:350px}.live .track{height:calc(100svh + 900px)}}
+/* экраны рукой */
+.row .stage{min-width:0}
+.row .stage .phone{width:min(270px,76vw)}
+/* таблица тарифов */
+.tiers{width:100%;border-collapse:separate;border-spacing:0;margin-top:36px;table-layout:fixed;font-size:17px}
+.tiers col.f{width:34%}
+.tiers th,.tiers td{text-align:center;padding:13px 10px;border-bottom:1px solid var(--rule);font-weight:400;transition:background-color .25s ease,color .25s ease}
+.tiers tbody th{text-align:left;padding-left:0;line-height:1.35}
+.tiers thead th{padding:0;border:0;vertical-align:top}
+.tiers thead button{width:100%;min-height:112px;border:0;background:none;color:inherit;cursor:pointer;border-radius:20px 20px 0 0;padding:18px 6px 16px;font:inherit;display:grid;gap:4px;align-content:start;transition:transform .45s var(--spring)}
+.tiers thead span{font:700 clamp(16px,1.9vw,19px)/1.2 Rubik,system-ui,sans-serif}
+.tiers thead b{font:800 clamp(22px,2.4vw,30px)/1.15 Rubik,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.tiers thead small{font:400 14px/1.35 -apple-system,system-ui,sans-serif}
+.tiers thead em{font:500 14px/1.35 -apple-system,system-ui,sans-serif;margin-top:6px}
+.tiers thead span span,.tiers thead small span{font:inherit}
+.tiers td,.tiers thead th{color:var(--mute)}
+.tiers td svg{width:22px;height:22px;margin:auto;color:#8495B4;transition:color .25s ease}
+.tiers td i{display:block;width:12px;height:2px;border-radius:2px;background:#A9B7D2;margin:auto}
+.tiers tbody tr:last-child>*{border-bottom:0}
+.pickers{display:none}
+[data-pick=free] .c-free,[data-pick=plus] .c-plus,[data-pick=pro] .c-pro,[data-pick=family] .c-family{background:var(--navy);color:#fff;border-color:var(--line)}
+[data-pick=free] thead .c-free,[data-pick=plus] thead .c-plus,[data-pick=pro] thead .c-pro,[data-pick=family] thead .c-family{border-radius:20px 20px 0 0}
+[data-pick=free] tbody tr:last-child .c-free,[data-pick=plus] tbody tr:last-child .c-plus,[data-pick=pro] tbody tr:last-child .c-pro,[data-pick=family] tbody tr:last-child .c-family{border-radius:0 0 20px 20px}
+[data-pick=free] .c-free svg,[data-pick=plus] .c-plus svg,[data-pick=pro] .c-pro svg,[data-pick=family] .c-family svg{color:#3DBE8B}
+[data-pick=free] .c-free i,[data-pick=plus] .c-plus i,[data-pick=pro] .c-pro i,[data-pick=family] .c-family i{background:#7C88B0}
+.after{color:var(--mute);margin-top:22px;max-width:68ch;font-size:16px}
+@media(max-width:760px){
+.pickers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--ground);border-radius:16px;padding:4px;margin-top:28px;position:sticky;top:72px;z-index:2}
+.pickers button{border:0;background:none;border-radius:13px;min-height:46px;padding:0 2px;font-weight:600;font-size:15px;line-height:1.2;font-family:inherit;color:#3F4F68;cursor:pointer;touch-action:manipulation;transition:transform .45s var(--spring),background-color .2s ease,color .2s ease}
+.pickers button[aria-pressed=true]{background:var(--navy);color:#fff}
+.tiers{margin-top:14px;font-size:17px}
+.tiers col{width:auto!important}
+.tiers .cf{display:none}
+.tiers thead td{display:none}
+.tiers thead button{min-height:0;text-align:left;justify-items:start;padding:18px 18px 20px;pointer-events:none}
+.tiers thead span{font-size:22px}.tiers thead b{font-size:34px}.tiers thead small{font-size:16px}.tiers thead em{font-size:16px}
+.tiers,.tiers thead,.tiers tbody,.tiers tr{display:block}
+.tiers{background:var(--navy);border-radius:24px;overflow:hidden;padding-bottom:6px}
+.tiers thead tr{display:block}
+.tiers tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;margin-inline:18px;border-bottom:1px solid var(--line)}
+.tiers tbody tr:last-child{border:0}
+.tiers tbody th,.tiers tbody td{border:0;padding:13px 0;color:#fff;background:none}
+.tiers tbody td{min-width:26px;padding-left:14px;text-align:right}
+[data-pick=free] .tiers :is(.c-plus,.c-pro,.c-family),[data-pick=plus] .tiers :is(.c-free,.c-pro,.c-family),[data-pick=pro] .tiers :is(.c-free,.c-plus,.c-family),[data-pick=family] .tiers :is(.c-free,.c-plus,.c-pro){display:none}
+[data-pick=free] tr.x-free th,[data-pick=plus] tr.x-plus th,[data-pick=pro] tr.x-pro th,[data-pick=family] tr.x-family th{color:var(--cmute)}
+}
+/* сообщить о выходе */
+.mailme{margin-top:26px;max-width:560px}
+.mailme label{font-weight:650;font-size:17px;display:block}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:8px}
+.fld input{width:100%;min-height:54px;border:1.5px solid #8494B2;border-radius:16px;background:#fff;color:var(--ink);font-weight:400;font-size:18px;line-height:1.3;font-family:inherit;padding:0 16px}
+.fld input::placeholder{color:#5D6D86}
+.fld input[aria-invalid=true]{border-color:#B3261E}
+.fld .btn{min-height:54px}
+.pot{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.mailme .hint{color:var(--mute);font-size:15px;line-height:1.5;margin-top:12px}
+.mailme .res{font-weight:600;margin-top:12px;min-height:1.5em}
+.mailme .res.bad{color:#A3221B}
+.mailme .draft{background:#FFF3D9;color:#5A3D00;border-radius:14px;padding:11px 14px;font-size:15px;line-height:1.45;margin-top:12px}
+@media(max-width:520px){.fld{grid-template-columns:minmax(0,1fr)}}
+/* появление по очереди */
+.rv{opacity:0;transform:translate3d(0,26px,0)}
+.rv.seen{opacity:1;transform:none;transition:opacity .55s ease var(--d,0s),transform .8s var(--out) var(--d,0s)}
+@media print{.rv{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.btn,.note,.clock,.today,.tick,.tick path,.done,.finger,.med,.ask,.tiers *,.pickers button,.paper li::before,.today li .tick,.today li .tick path,.act .btn{transition:none!important}.finger{display:none}}
 </style>
-<script>(function(){var T={"ru": "MedKoalu: напоминания о лекарствах", "en": "MedKoalu: medication reminders"},D={"ru": "Напоминает принять лекарства и добавки и показывает, что уже выпито сегодня. Приём отмечается одним касанием прямо в уведомлении.", "en": "Reminds you to take medications and supplements and shows what you have already taken today. Mark a dose with one tap right in the notification."};var h=document.documentElement;function dev(){var l=String((navigator.languages&&navigator.languages[0])||navigator.language||'ru').toLowerCase();return /^(ru|kk|uk|be)(-|$)/.test(l)?'ru':'en'}function get(){try{return localStorage.getItem('ml')}catch(e){return null}}function put(v){try{localStorage.setItem('ml',v)}catch(e){}}function apply(v){h.lang=v;document.title=T[v];var m=document.querySelector('meta[name=description]');if(m&&D)m.setAttribute('content',D[v]);var a=document.querySelectorAll('a[data-x]');for(var i=0;i<a.length;i++)a[i].href=a[i].getAttribute('data-x')+'?l='+v}var q=(location.search.match(/[?&]l=(ru|en)/)||[])[1];var s=q||get();if(q)put(q);if(s!=='ru'&&s!=='en'){h.classList.add('ask');s=dev()}h.lang=s;document.title=T[s];if(D){var m=document.querySelector('meta[name=description]');if(m)m.setAttribute('content',D[s])}document.addEventListener('DOMContentLoaded',function(){apply(h.lang);var b=document.querySelectorAll('[data-set]');for(var i=0;i<b.length;i++)b[i].addEventListener('click',function(){var v=this.getAttribute('data-set');put(v);h.classList.remove('ask');apply(v)})});})();</script>
 </head>
 <body>
-<div id="lg" role="dialog" aria-label="Language"><p>Выберите язык · Choose language</p><div class="opts"><button type="button" data-set="ru">Русский</button><button type="button" data-set="en">English</button></div></div>
-
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="#top">MedKoalu</a>
-    <nav class="links">
-      <a href="#features" data-l="ru">Возможности</a><a href="#features" data-l="en">Features</a>
-      <a href="#how" data-l="ru">Как работает</a><a href="#how" data-l="en">How it works</a>
-      <a href="https://privacy.medkoalu.app" data-x="https://privacy.medkoalu.app" data-l="ru">Политика конфиденциальности</a><a href="https://privacy.medkoalu.app" data-x="https://privacy.medkoalu.app" data-l="en">Privacy Policy</a>
-      <a href="https://terms.medkoalu.app" data-x="https://terms.medkoalu.app" data-l="ru">Условия использования</a><a href="https://terms.medkoalu.app" data-x="https://terms.medkoalu.app" data-l="en">Terms of Use</a>
-      <a href="support.html" data-l="ru">Поддержка</a><a href="support.html" data-l="en">Support</a>
-    <div class="sw" role="group" aria-label="Language"><button type="button" data-set="ru">RU</button><button type="button" data-set="en">EN</button></div>
-    </nav>
-  </div>
-</header>
-
+<header><a class="brand" href="#top"><svg class="k" viewBox="0 0 112 158" aria-hidden="true"><rect width="31" height="158" rx="15.5" fill="#2A4FD6"/><path d="M34 88 92 142" stroke="#2A4FD6" stroke-width="30" stroke-linecap="round"/><path d="M22 98C18 58 62 18 111 4 104 54 72 92 30 100Z" fill="#2A4FD6"/><path d="M43 75C56 58 67 47 80 37" stroke="#fff" stroke-width="5.5" stroke-linecap="round" fill="none"/></svg>MedKoalu</a><nav aria-label="Разделы" data-alt-en="Sections"><a href="#features"><span data-l="ru">Возможности</span><span data-l="en" lang="en">Features</span></a><a href="#price"><span data-l="ru">Цены</span><span data-l="en" lang="en">Prices</span></a><a href="#privacy"><span data-l="ru">Приватность</span><span data-l="en" lang="en">Privacy</span></a><a href="#faq"><span data-l="ru">Вопросы</span><span data-l="en" lang="en">FAQ</span></a></nav><div class="sw" role="group" aria-label="Язык" data-alt-en="Language"><button type="button" data-set="ru">RU</button><button type="button" data-set="en">EN</button></div></header>
 <main id="top">
-
 <section class="hero">
-  <div class="wrap">
-    <div class="copy" data-l="ru">
-      <h1>Таблетки вовремя, без пропусков</h1>
-      <p class="lead">MedKoalu напомнит принять лекарства и добавки. Отметка приёма занимает одно касание, а серия дней подряд показывает, что режим держится.</p>
-      <a class="store" href="https://apps.apple.com/app/medkoalu/idXXXXXXXXX" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.37 12.54c-.02-2.2 1.8-3.26 1.88-3.31-1.02-1.5-2.61-1.7-3.18-1.73-1.35-.14-2.65.8-3.33.8-.7 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.19-1.54 2.67-.39 6.6 1.1 8.76.73 1.06 1.6 2.25 2.74 2.2 1.1-.04 1.52-.71 2.85-.71 1.33 0 1.7.71 2.87.69 1.19-.02 1.94-1.08 2.66-2.15.84-1.23 1.19-2.43 1.21-2.49-.03-.01-2.32-.89-2.35-3.56zM14.2 5.97c.61-.74 1.02-1.76.91-2.78-.88.04-1.94.59-2.57 1.32-.56.65-1.05 1.69-.92 2.69.98.08 1.98-.5 2.58-1.23z"/></svg><span>Скачать в<small>App Store</small></span></a>
-      <p class="note">Для iPhone с iOS 16.4 и новее. Есть бесплатный тариф, расширенные функции по подписке.</p>
-    </div>
-    <div class="copy" data-l="en">
-      <h1>Pills on time, no missed doses</h1>
-      <p class="lead">MedKoalu reminds you to take your medications and supplements. Marking a dose takes one tap, and a daily streak shows your routine is holding.</p>
-      <a class="store" href="https://apps.apple.com/app/medkoalu/idXXXXXXXXX" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M16.37 12.54c-.02-2.2 1.8-3.26 1.88-3.31-1.02-1.5-2.61-1.7-3.18-1.73-1.35-.14-2.65.8-3.33.8-.7 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.19-1.54 2.67-.39 6.6 1.1 8.76.73 1.06 1.6 2.25 2.74 2.2 1.1-.04 1.52-.71 2.85-.71 1.33 0 1.7.71 2.87.69 1.19-.02 1.94-1.08 2.66-2.15.84-1.23 1.19-2.43 1.21-2.49-.03-.01-2.32-.89-2.35-3.56zM14.2 5.97c.61-.74 1.02-1.76.91-2.78-.88.04-1.94.59-2.57 1.32-.56.65-1.05 1.69-.92 2.69.98.08 1.98-.5 2.58-1.23z"/></svg><span>Download on the<small>App Store</small></span></a>
-      <p class="note">For iPhone with iOS 16.4 or later. There is a free plan; extra features are by subscription.</p>
-    </div>
-    <div class="art">
-      <img src="koala-idle.png" width="640" height="942" alt="MedKoalu koala">
-    </div>
-  </div>
+<div><h1><span data-l="ru">Таблетки вовремя, без пропусков</span><span data-l="en" lang="en">Pills on time, no missed doses</span></h1>
+<p class="lead" data-l="ru">Сфотографируйте рецепт, а MedKoalu напомнит, что и когда принять. Приём отмечается одним касанием, а в общей семье его увидят близкие.</p><p class="lead" data-l="en" lang="en">Photograph the prescription and MedKoalu reminds you what to take and when. Marking a dose takes one tap, and in a shared family your relatives see it.</p>
+<div class="go-line"><a class="btn" href="#launch"><span data-l="ru">Сообщить о выходе</span><span data-l="en" lang="en">Tell me at launch</span></a><p class="status"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.5 18.5h3"/></svg><span data-l="ru">Скоро в App Store</span><span data-l="en" lang="en">Coming soon to the App Store</span></p></div>
+<p class="facts" data-l="ru">Для iPhone с iOS 16.4 и новее. Есть бесплатный тариф и 14 дней пробного периода для платных.</p><p class="facts" data-l="en" lang="en">For iPhone with iOS 16.4 or later. There is a free plan and a 14-day trial for paid ones.</p></div>
+<div class="show paused" data-step="1"><svg class="branch" viewBox="20 20 540 620" aria-hidden="true"><path fill="none" stroke="#6F8BF5" stroke-width="7" stroke-linecap="round" d="M560 118C470 146 380 190 300 254S180 390 145 467"/><path fill="#2E4CBF" d="M524 130C500 74 416 34 335 36C382 102 465 145 524 130Z"/><path fill="#4263DC" d="M524 130C500 74 416 34 335 36C395 58 471 95 524 130Z"/><path fill="#2E4CBF" d="M402 195C349 223 319 307 330 385C390 334 424 251 402 195Z"/><path fill="#4263DC" d="M402 195C349 223 319 307 330 385C345 325 374 249 402 195Z"/><path fill="#2E4CBF" d="M345 205C311 149 215 118 128 130C189 193 284 228 345 205Z"/><path fill="#4263DC" d="M345 205C311 149 215 118 128 130C196 145 282 175 345 205Z"/><path fill="#6F8BF5" d="M443 155C414 92 315 47 222 48C279 122 375 171 443 155Z"/><path fill="#92A9FF" d="M443 155C414 92 315 47 222 48C292 73 380 116 443 155Z"/><path fill="#6F8BF5" d="M500 155C437 179 391 269 390 358C464 309 514 221 500 155Z"/><path fill="#92A9FF" d="M500 155C437 179 391 269 390 358C416 293 460 212 500 155Z"/><path fill="#6F8BF5" d="M252 283C204 241 109 244 36 285C110 324 205 325 252 283Z"/><path fill="#92A9FF" d="M252 283C204 241 109 244 36 285C101 277 187 276 252 283Z"/><path fill="#2E4CBF" d="M228 340C187 382 181 472 212 545C253 478 262 388 228 340Z"/><path fill="#4263DC" d="M228 340C187 382 181 472 212 545C210 483 216 401 228 340Z"/><path fill="#6F8BF5" d="M320 250C267 292 245 395 266 484C323 413 349 311 320 250Z"/><path fill="#92A9FF" d="M320 250C267 292 245 395 266 484C275 412 296 319 320 250Z"/><path fill="#6F8BF5" d="M145 467C93 483 52 553 48 624C110 589 154 520 145 467Z"/><path fill="#92A9FF" d="M145 467C93 483 52 553 48 624C72 573 110 511 145 467Z"/></svg>
+<div class="phone"><div class="screen">
+<div class="clock"><b>8:00</b><span data-l="ru">вторник, 12 мая</span><span data-l="en" lang="en">Tuesday, May 12</span></div>
+<div class="note"><div class="note-h"><span class="ic"><svg class="k" viewBox="0 0 112 158" aria-hidden="true"><rect width="31" height="158" rx="15.5" fill="#2A4FD6"/><path d="M34 88 92 142" stroke="#2A4FD6" stroke-width="30" stroke-linecap="round"/><path d="M22 98C18 58 62 18 111 4 104 54 72 92 30 100Z" fill="#2A4FD6"/><path d="M43 75C56 58 67 47 80 37" stroke="#fff" stroke-width="5.5" stroke-linecap="round" fill="none"/></svg></span><strong><span data-l="ru">Пора принять лекарство</span><span data-l="en" lang="en">Time for your medication</span></strong><small><span data-l="ru">Приём в 08:00</span><span data-l="en" lang="en">8:00 dose</span></small></div>
+<div class="act"><button class="btn took" type="button"><span data-l="ru">Выпил</span><span data-l="en" lang="en">Taken</span></button><div class="done" aria-hidden="true"><span class="tick"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.200 8.300 3.200 3.200 6.400-6.800" stroke="#0E1A2B" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span data-l="ru">Приём отмечен</span><span data-l="en" lang="en">Dose marked</span></div><span class="finger" aria-hidden="true"></span></div></div>
+<div class="today" aria-hidden="true"><h3><span data-l="ru">Сегодня</span><span data-l="en" lang="en">Today</span></h3><ul><li><strong><span data-l="ru">Амоксициллин 500 мг</span><span data-l="en" lang="en">Amoxicillin 500 mg</span></strong><small>08:00</small><i></i><span class="tick"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.200 8.300 3.200 3.200 6.400-6.800" stroke="#0E1A2B" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></span></li><li><strong><span data-l="ru">Витамин D</span><span data-l="en" lang="en">Vitamin D</span></strong><small>13:00</small><i></i></li><li><strong><span data-l="ru">Амоксициллин 500 мг</span><span data-l="en" lang="en">Amoxicillin 500 mg</span></strong><small>22:00</small><i></i></li></ul></div>
+</div></div>
+<div class="under"><span data-l="ru">Попробуйте: нажмите «Выпил»</span><span data-l="en" lang="en">Try it: tap Taken</span><button class="play" type="button" aria-label="Остановить или запустить показ" data-alt-en="Pause or play the demo"><svg class="stop" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="4" height="14" rx="1.2"/><rect x="11" y="2" width="4" height="14" rx="1.2"/></svg><svg class="go" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M5 2.6v12.8c0 .8.8 1.2 1.4.8l9.2-6.4a1 1 0 0 0 0-1.6L6.400 1.800C5.800 1.400 5 1.800 5 2.600Z"/></svg></button></div>
+<p class="sr" role="status"></p>
+<p class="fine" data-l="ru">Это показ, а не запись экрана. Лекарства выдуманные.</p><p class="fine" data-l="en" lang="en">This is a demo, not a screen recording. The medications are made up.</p></div>
 </section>
 
-<section id="features">
-  <div class="wrap">
-    <h2 data-l="ru">Что умеет</h2><h2 data-l="en">What it does</h2>
-    <ul class="cards" data-l="ru">
-      <li><strong>Напоминание с кнопкой «Выпил»</strong><span>Отмечайте приём прямо в уведомлении, не открывая приложение.</span></li>
-      <li><strong>Курсы лечения</strong><span>На неделю, месяц или год: каждый день, через день или раз в N дней. Несколько приёмов в день тоже.</span></li>
-      <li><strong>Остаток таблеток</strong><span>Приложение считает, сколько осталось, и напомнит докупить заранее.</span></li>
-      <li><strong>Название по фото упаковки</strong><span>Сфотографируйте упаковку, и название заполняется само. Названия можно скрыть на экране блокировки.</span></li>
-      <li><strong>Серия и статистика</strong><span>Видно, какие дни пропущены и какая неделя была лучшей.</span></li>
-      <li><strong>Отчёт для врача</strong><span>PDF за 30 дней с приёмами и пропусками, чтобы показать на приёме.</span></li>
-      <li><strong>Семья и друзья</strong><span>Общий список лекарств по приглашению, у каждого свой телефон. Друзьям видно только серию, названия лекарств не передаются.</span></li>
-      <li><strong>Русский и английский</strong><span>Язык интерфейса переключается в настройках.</span></li>
-    </ul>
-    <ul class="cards" data-l="en">
-      <li><strong>Reminder with a Taken button</strong><span>Mark a dose right in the notification without opening the app.</span></li>
-      <li><strong>Treatment courses</strong><span>For a week, a month or a year: every day, every other day or every N days. Several doses a day too.</span></li>
-      <li><strong>Pill count</strong><span>The app counts what is left and reminds you to buy more in advance.</span></li>
-      <li><strong>Name from a photo of the pack</strong><span>Photograph the pack and the name fills in on its own. Names can be hidden on the lock screen.</span></li>
-      <li><strong>Streak and stats</strong><span>See which days were missed and which week was best.</span></li>
-      <li><strong>Report for your doctor</strong><span>A 30-day PDF with doses taken and missed, to show at your appointment.</span></li>
-      <li><strong>Family and friends</strong><span>A shared medication list by invitation, each person on their own phone. Friends only see your streak; medication names are never shared.</span></li>
-      <li><strong>Russian and English</strong><span>Switch the interface language in Settings.</span></li>
-    </ul>
-  </div>
-</section>
+<section id="how"><h2><span data-l="ru">Настроить можно за три шага</span><span data-l="en" lang="en">Three steps to set it up</span></h2><ol class="steps"><li><h3><span data-l="ru">1. Добавьте лекарство</span><span data-l="en" lang="en">1. Add a medication</span></h3><p data-l="ru">Введите название, дозу и количество в упаковке. Или сфотографируйте упаковку.</p><p data-l="en" lang="en">Enter the name, dose and pack size. Or photograph the pack.</p></li><li><h3><span data-l="ru">2. Выберите время</span><span data-l="en" lang="en">2. Pick a time</span></h3><p data-l="ru">Каждый день, курс на нужный срок или свой график. Можно несколько приёмов в день.</p><p data-l="en" lang="en">Every day, a course for the period you need, or your own schedule. Several doses a day work too.</p></li><li><h3><span data-l="ru">3. Отмечайте приём</span><span data-l="en" lang="en">3. Mark the dose</span></h3><p data-l="ru">Нажмите «Выпил» прямо в уведомлении. Приложение открывать не нужно.</p><p data-l="en" lang="en">Tap Taken right in the notification. No need to open the app.</p></li></ol></section>
 
-<section id="how">
-  <div class="wrap">
-    <h2 data-l="ru">Как начать</h2><h2 data-l="en">How to start</h2>
-    <ol class="steps" data-l="ru">
-      <li><span class="n">ШАГ 1</span><h3>Добавьте лекарство</h3><p>Название, дозу и количество в упаковке. Или сфотографируйте упаковку.</p></li>
-      <li><span class="n">ШАГ 2</span><h3>Выберите время</h3><p>Каждый день, курс на нужный срок или свой график. Время можно подстроить под привычки.</p></li>
-      <li><span class="n">ШАГ 3</span><h3>Отмечайте приём</h3><p>Нажмите «Выпил» в уведомлении или на главном экране. Серия растёт.</p></li>
-    </ol>
-    <ol class="steps" data-l="en">
-      <li><span class="n">STEP 1</span><h3>Add a medication</h3><p>Name, dose and pack size. Or photograph the pack.</p></li>
-      <li><span class="n">STEP 2</span><h3>Pick a time</h3><p>Every day, a course for the period you need, or your own schedule. Times can adapt to your habits.</p></li>
-      <li><span class="n">STEP 3</span><h3>Mark the dose</h3><p>Tap Taken in the notification or on the main screen. Your streak grows.</p></li>
-    </ol>
-  </div>
-</section>
+<section id="rx"><h2><span data-l="ru">Рецепт по фото, но последнее слово за вами</span><span data-l="en" lang="en">A prescription from a photo, with your final say</span></h2><p class="sub" data-l="ru">Приложение раскладывает рецепт на отдельные лекарства. В список попадает только то, что вы подтвердили.</p><p class="sub" data-l="en" lang="en">The app splits the prescription into separate medications. Only what you confirm goes on your list.</p>
+<div class="track"><div class="desk">
+<div class="paper"><h3><span data-l="ru">Назначение</span><span data-l="en" lang="en">Prescription</span></h3><small><span data-l="ru">Терапевт, 12 мая</span><span data-l="en" lang="en">General practitioner, May 12</span></small><ol><li class="read "><strong><span data-l="ru">Амоксициллин 500 мг</span><span data-l="en" lang="en">Amoxicillin 500 mg</span></strong><small><span data-l="ru">по 1 таб. 2 раза в день, 7 дней</span><span data-l="en" lang="en">1 tablet twice a day, 7 days</span></small></li><li class="read smudge"><strong><span data-l="ru">Ибупрофен 200 мг</span><span data-l="en" lang="en">Ibuprofen 200 mg</span></strong><small><span data-l="ru">по 1 таб. 2 раза в день, 3 дня</span><span data-l="en" lang="en">1 tablet twice a day, 3 days</span></small></li><li class="read "><strong><span data-l="ru">Лоратадин 10 мг</span><span data-l="en" lang="en">Loratadine 10 mg</span></strong><small><span data-l="ru">по 1 таб. 1 раз в день, 10 дней</span><span data-l="en" lang="en">1 tablet once a day, 10 days</span></small></li></ol><span class="beam" aria-hidden="true"></span></div>
+<div class="found"><p class="say" role="status"><span data-l="ru">Нашлось 3 лекарства. Проверьте каждое.</span><span data-l="en" lang="en">3 medications found. Check each one.</span></p><ul class="meds"><li class="med now"><div class="med-h"><strong><span data-l="ru">Амоксициллин 500 мг</span><span data-l="en" lang="en">Amoxicillin 500 mg</span></strong><small><span data-l="ru">2 раза в день, 7 дней · 08:00,&nbsp;22:00</span><span data-l="en" lang="en">Twice a day, 7 days · 08:00,&nbsp;22:00</span></small><span class="st"><span class="chk"><span data-l="ru">Проверьте</span><span data-l="en" lang="en">Check</span></span><span class="off"><span data-l="ru">Не добавлено</span><span data-l="en" lang="en">Not added</span></span><span class="tick"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.200 8.300 3.200 3.200 6.400-6.800" stroke="#0E1A2B" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></div><div class="ask"><div><div class="two"><button class="btn yes-b" type="button"><span data-l="ru">Да, добавить</span><span data-l="en" lang="en">Yes, add</span></button><button class="btn quiet no-b" type="button"><span data-l="ru">Нет</span><span data-l="en" lang="en">No</span></button></div></div></div></li><li class="med"><div class="med-h"><strong><span data-l="ru">Ибупрофен 200 мг</span><span data-l="en" lang="en">Ibuprofen 200 mg</span></strong><small><span data-l="ru">2 раза в день, 3 дня · 09:00,&nbsp;21:00</span><span data-l="en" lang="en">Twice a day, 3 days · 09:00,&nbsp;21:00</span></small><span class="st"><span class="chk"><span data-l="ru">Проверьте</span><span data-l="en" lang="en">Check</span></span><span class="off"><span data-l="ru">Не добавлено</span><span data-l="en" lang="en">Not added</span></span><span class="tick"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.200 8.300 3.200 3.200 6.400-6.800" stroke="#0E1A2B" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></div><div class="ask"><div><p class="warn" data-l="ru">Прочитано неуверенно, сверьте с бумагой.</p><p class="warn" data-l="en" lang="en">Not sure about this one. Check it against the paper.</p><div class="two"><button class="btn yes-b" type="button"><span data-l="ru">Да, добавить</span><span data-l="en" lang="en">Yes, add</span></button><button class="btn quiet no-b" type="button"><span data-l="ru">Нет</span><span data-l="en" lang="en">No</span></button></div></div></div></li><li class="med"><div class="med-h"><strong><span data-l="ru">Лоратадин 10 мг</span><span data-l="en" lang="en">Loratadine 10 mg</span></strong><small><span data-l="ru">1 раз в день, 10 дней · 20:00</span><span data-l="en" lang="en">Once a day, 10 days · 20:00</span></small><span class="st"><span class="chk"><span data-l="ru">Проверьте</span><span data-l="en" lang="en">Check</span></span><span class="off"><span data-l="ru">Не добавлено</span><span data-l="en" lang="en">Not added</span></span><span class="tick"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3.200 8.300 3.200 3.200 6.400-6.800" stroke="#0E1A2B" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></div><div class="ask"><div><div class="two"><button class="btn yes-b" type="button"><span data-l="ru">Да, добавить</span><span data-l="en" lang="en">Yes, add</span></button><button class="btn quiet no-b" type="button"><span data-l="ru">Нет</span><span data-l="en" lang="en">No</span></button></div></div></div></li></ul>
+<button class="again" type="button" hidden><span data-l="ru">Показать ещё раз</span><span data-l="en" lang="en">Show it again</span></button>
+<p class="fine" data-l="ru">Показ с выдуманным рецептом. Чтение фото входит в Pro и Family.</p><p class="fine" data-l="en" lang="en">A demo with a made-up prescription. Photo reading is part of Pro and Family.</p></div>
+</div></div></section>
 
-<section id="privacy-summary">
-  <div class="wrap">
-    <div class="privacy-band" data-l="ru">
-      <h2>Лекарства остаются на телефоне</h2>
-      <p>Названия, дозы, расписание и отметки хранятся на iPhone. На сервер они попадают, если вы вступили в общую семью. Если вы включили ассистента или распознавание по фото, нужные для этого данные обрабатывает ИИ Claude. Отчёты о сбоях уходят без имени и названий лекарств. Реклама не показывается, данные не продаются и не используются для отслеживания.</p>
-      <p><a href="https://privacy.medkoalu.app" data-x="https://privacy.medkoalu.app">Политика конфиденциальности</a> · <a href="https://terms.medkoalu.app" data-x="https://terms.medkoalu.app" data-l="ru">Условия использования</a><a href="https://terms.medkoalu.app" data-x="https://terms.medkoalu.app" data-l="en">Terms of Use</a></p>
-    </div>
-    <div class="privacy-band" data-l="en">
-      <h2>Your medications stay on your phone</h2>
-      <p>Names, doses, schedules and marks are stored on your iPhone. They go to the server if you join a shared family. If you turn on the assistant or photo recognition, the data needed for it is processed by Claude AI. Crash reports are sent without your name or medication names. No ads, no selling data, no tracking.</p>
-      <p><a href="https://privacy.medkoalu.app" data-x="https://privacy.medkoalu.app">Privacy Policy</a> · <a href="https://terms.medkoalu.app" data-x="https://terms.medkoalu.app" data-l="ru">Условия использования</a><a href="https://terms.medkoalu.app" data-x="https://terms.medkoalu.app" data-l="en">Terms of Use</a></p>
-    </div>
-  </div>
-</section>
+<section id="features"><h2><span data-l="ru">Что умеет приложение</span><span data-l="en" lang="en">What the app does</span></h2>
+<div class="row"><div class="txt"><h3><span data-l="ru">Одно лекарство, несколько приёмов в день</span><span data-l="en" lang="en">One medication, several doses a day</span></h3><p data-l="ru">Укажите дозу, время и длину курса. Можно завести список не только себе, но и маме.</p><p data-l="en" lang="en">Set the dose, times and course length. You can keep a list for yourself and for your mom too.</p><p data-l="ru">Название не нужно печатать: сфотографируйте упаковку, и оно заполнится само.</p><p data-l="en" lang="en">No need to type the name. Photograph the pack and it fills in on its own.</p></div>
+<figure class="pic"><div class="panel"><div class="phone"><div class="screen"><img src="shots/new-ru.webp" width="721" height="1252" alt="Экран «Новое лекарство»: Амоксициллин 500 мг для мамы, приём в 08:00 и 22:00" data-alt-en="New medication screen: Amoxicillin 500 mg for Mom at 08:00 and 22:00" loading=lazy></div></div></div><figcaption><span data-l="ru">Настоящий экран приложения с выдуманным назначением.</span><span data-l="en" lang="en">A real app screen with a made-up prescription, shown in Russian. The app is also in English.</span></figcaption></figure></div>
+<div class="row flip"><div class="txt"><h3><span data-l="ru">Ассистент готовит карточку, вы решаете</span><span data-l="en" lang="en">The assistant prepares the card, you decide</span></h3><p data-l="ru">Отправьте фото рецепта или напишите, что выписал врач. Ассистент соберёт дозу, время и срок.</p><p data-l="en" lang="en">Send a prescription photo or type what the doctor prescribed. The assistant puts together the dose, times and duration.</p><p data-l="ru">Если похожее лекарство у вас уже есть, он предупредит.</p><p data-l="en" lang="en">If you already have a similar medication, it warns you.</p></div>
+<div class="pic"><div class="stage paused"><div class="phone swipe"><div class="screen frames"><img src="shots/rx1-ru.webp" width="721" height="1568" alt="Экран ассистента: на фото рецепта найдены три лекарства, каждое нужно проверить" data-alt-en="Assistant screen: three medications found on a prescription photo, each to be checked" class=on draggable=false><img src="shots/plan-ru.webp" width="721" height="1568" alt="Экран ассистента: карточка «Амоксициллин 500 мг» для мамы с кнопками «Да, добавить», «Изменить», «Нет»" data-alt-en="Assistant screen: an amoxicillin 500 mg card for Mom with the buttons Yes, add; Change; No" draggable=false><img src="shots/time-ru.webp" width="721" height="1568" alt="Экран ассистента: выбор времени приёма в карточке лекарства" data-alt-en="Assistant screen: picking the dose time on the medication card" draggable=false><img src="shots/ask-ru.webp" width="721" height="1568" alt="Экран ассистента с подсказками: «Какие у меня лекарства?», «Сколько осталось?», «На сколько дней хватит?»" data-alt-en="Assistant screen with suggestions: what are my medications, how much is left, how many days will it last" draggable=false></div></div>
+<div class="player"><div class="dots"><button type="button" aria-label="Отправьте фото рецепта, и он разложится на лекарства" data-alt-en="Send a photo of the prescription and it is split into medications"><i></i></button><button type="button" aria-label="Напишите, что выписал врач, и проверьте готовую карточку" data-alt-en="Type what the doctor prescribed and check the card"><i></i></button><button type="button" aria-label="Поправьте время, если нужно, и подтвердите" data-alt-en="Adjust the time if you need to, then confirm"><i></i></button><button type="button" aria-label="Спросите, сколько осталось и на сколько дней хватит" data-alt-en="Ask how much is left and how many days it will last"><i></i></button></div><button class="play" type="button" aria-label="Остановить или запустить показ экранов" data-alt-en="Pause or play the screens"><svg class="stop" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="4" height="14" rx="1.2"/><rect x="11" y="2" width="4" height="14" rx="1.2"/></svg><svg class="go" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M5 2.6v12.8c0 .8.8 1.2 1.4.8l9.2-6.4a1 1 0 0 0 0-1.6L6.400 1.800C5.800 1.400 5 1.800 5 2.600Z"/></svg></button></div>
+<div class="cap"><p data-i="0" class="on" data-l="ru">Отправьте фото рецепта, и он разложится на лекарства</p><p data-i="0" class="on" data-l="en" lang="en">Send a photo of the prescription and it is split into medications</p><p data-i="1" data-l="ru">Напишите, что выписал врач, и проверьте готовую карточку</p><p data-i="1" data-l="en" lang="en">Type what the doctor prescribed and check the card</p><p data-i="2" data-l="ru">Поправьте время, если нужно, и подтвердите</p><p data-i="2" data-l="en" lang="en">Adjust the time if you need to, then confirm</p><p data-i="3" data-l="ru">Спросите, сколько осталось и на сколько дней хватит</p><p data-i="3" data-l="en" lang="en">Ask how much is left and how many days it will last</p></div>
+<p class="fine" data-l="ru">Настоящие экраны приложения, назначения выдуманные. Ассистент входит в Pro и Family.</p><p class="fine" data-l="en" lang="en">Real app screens with made-up prescriptions, shown in Russian. The app is also in English. The assistant is part of Pro and Family.</p></div></div></div>
+<!-- МЕСТО ДЛЯ СКРИНШОТОВ: «Сегодня» с выдуманным именем и отмеченными приёмами, «Здоровье» со статистикой. Нужны на русском и английском. -->
+<ul class="list"><li><h3><span data-l="ru">Кнопка «Выпил» в уведомлении</span><span data-l="en" lang="en">A Taken button in the notification</span></h3><p data-l="ru">Приём отмечается одним касанием с экрана блокировки. Названия лекарств там можно скрыть.</p><p data-l="en" lang="en">Mark a dose in one tap from the lock screen. Medication names can be hidden there.</p></li><li><h3><span data-l="ru">Остаток таблеток</span><span data-l="en" lang="en">Pill count</span></h3><p data-l="ru">Приложение считает, сколько осталось, и заранее напомнит докупить.</p><p data-l="en" lang="en">The app counts what is left and reminds you to buy more in advance.</p></li><li><h3><span data-l="ru">Курсы лечения</span><span data-l="en" lang="en">Treatment courses</span></h3><p data-l="ru">На неделю, месяц или год: каждый день, через день или раз в несколько дней.</p><p data-l="en" lang="en">For a week, a month or a year: daily, every other day or every few days.</p></li><li><h3><span data-l="ru">Серия и статистика</span><span data-l="en" lang="en">Streak and stats</span></h3><p data-l="ru">Видно, сколько дней подряд вы держите режим и какие дни пропустили.</p><p data-l="en" lang="en">See how many days in a row you have kept to your routine and which days you missed.</p></li><li><h3><span data-l="ru">Отчёт для врача</span><span data-l="en" lang="en">Report for your doctor</span></h3><p data-l="ru">PDF за 30 дней с приёмами и пропусками, чтобы показать на консультации.</p><p data-l="en" lang="en">A 30-day PDF with doses taken and missed, to show at your appointment.</p></li><li><h3><span data-l="ru">Анализы и документы</span><span data-l="en" lang="en">Test results and documents</span></h3><p data-l="ru">Храните их рядом с лекарствами. Они лежат только на вашем телефоне.</p><p data-l="en" lang="en">Keep them next to your medications. They stay on your phone only.</p></li></ul></section>
 
+<section id="family" class="dark"><div class="fam"><div><h2><span data-l="ru">Следите за приёмом всей семьёй</span><span data-l="en" lang="en">Keep track as a family</span></h2><p class="sub" data-l="ru">В одной семье до 6 человек, у каждого свой телефон. Видно, кто уже выпил лекарство, а кто ещё нет.</p><p class="sub" data-l="en" lang="en">Up to 6 people in one family, each on their own phone. See who has taken their medication and who has not.</p>
+<div class="sees"><div><h3><span data-l="ru">Семья видит</span><span data-l="en" lang="en">Family sees</span></h3><p data-l="ru">Лекарства, дозы, расписание и отметки приёма.</p><p data-l="en" lang="en">Medications, doses, schedules and intake marks.</p></div><div><h3><span data-l="ru">Друзья видят</span><span data-l="en" lang="en">Friends see</span></h3><p data-l="ru">Ник, фото профиля и серию дней. Названия и дозы им не передаются.</p><p data-l="en" lang="en">Your nickname, profile photo and streak. Never names or doses.</p></div></div></div>
+<!-- МЕСТО ДЛЯ СКРИНШОТА: вкладка «Близкие» с выдуманными именами. Пока стоит настоящий фрагмент экрана «Сегодня». -->
+<figure><div class="frag"><img src="shots/confirm-ru.webp" width="701" height="392" alt="Карточка «Ждёт подтверждения»: Амоксициллин 500 мг в список мамы, 08:00 и 22:00, 7 дней" data-alt-en="Waiting for confirmation card: Amoxicillin 500 mg for Mom’s list, 08:00 and 22:00, 7 days" loading=lazy></div><figcaption><span data-l="ru">Настоящий фрагмент экрана «Сегодня»: лекарство для мамы ждёт подтверждения.</span><span data-l="en" lang="en">A real part of the Today screen, in Russian: a medication for Mom is waiting to be confirmed.</span></figcaption></figure></div></section>
+
+<section id="price"><h2><span data-l="ru">Цены</span><span data-l="en" lang="en">Prices</span></h2><p class="sub" data-l="ru">Цену в вашей валюте покажет App Store. Нажмите на тариф, чтобы увидеть, что в него входит.</p><p class="sub" data-l="en" lang="en">The App Store shows the price in your currency. Tap a plan to see what is included.</p>
+<div class="choose" data-pick="pro"><div class="pickers" role="group" aria-label="Тариф" data-alt-en="Plan"><button type="button" data-p="free" aria-pressed="false"><span data-l="ru">Free</span><span data-l="en" lang="en">Free</span></button><button type="button" data-p="plus" aria-pressed="false"><span data-l="ru">Plus</span><span data-l="en" lang="en">Plus</span></button><button type="button" data-p="pro" aria-pressed="true"><span data-l="ru">Pro</span><span data-l="en" lang="en">Pro</span></button><button type="button" data-p="family" aria-pressed="false"><span data-l="ru">Family</span><span data-l="en" lang="en">Family</span></button></div>
+<table class="tiers"><colgroup><col class="f"><col><col><col><col></colgroup><thead><tr><td></td><th scope="col" class="c-free"><button type="button" data-p="free" aria-pressed="false"><span><span data-l="ru">Бесплатный</span><span data-l="en" lang="en">Free</span></span><b>$0</b><small><span data-l="ru">без подписки</span><span data-l="en" lang="en">no subscription</span></small></button></th><th scope="col" class="c-plus"><button type="button" data-p="plus" aria-pressed="false"><span><span data-l="ru">Plus</span><span data-l="en" lang="en">Plus</span></span><b>$4.99</b><small><span data-l="ru">в месяц</span><span data-l="en" lang="en">a month</span></small><em data-l="ru">Всё, что в бесплатном, и «Близкие»</em><em data-l="en" lang="en">Everything in Free, and Loved Ones</em></button></th><th scope="col" class="c-pro"><button type="button" data-p="pro" aria-pressed="true"><span><span data-l="ru">Pro</span><span data-l="en" lang="en">Pro</span></span><b>$14.99</b><small><span data-l="ru">в месяц или $89.99 в год</span><span data-l="en" lang="en">a month, or $89.99 a year</span></small><em data-l="ru">Всё, что в Plus, и ассистент</em><em data-l="en" lang="en">Everything in Plus, and the assistant</em></button></th><th scope="col" class="c-family"><button type="button" data-p="family" aria-pressed="false"><span><span data-l="ru">Family</span><span data-l="en" lang="en">Family</span></span><b>$39.99</b><small><span data-l="ru">в месяц на всю семью</span><span data-l="en" lang="en">a month for the whole family</span></small><em data-l="ru">Всё, что в Pro, для 6 человек</em><em data-l="en" lang="en">Everything in Pro, for 6 people</em></button></th></tr></thead><tbody><tr><th scope="row"><span data-l="ru">Лекарства в списке</span><span data-l="en" lang="en">Medications on the list</span></th><td class="c-free"><span data-l="ru">5</span><span data-l="en" lang="en">5</span></td><td class="c-plus"><span data-l="ru">Без лимита</span><span data-l="en" lang="en">No limit</span></td><td class="c-pro"><span data-l="ru">Без лимита</span><span data-l="en" lang="en">No limit</span></td><td class="c-family"><span data-l="ru">Без лимита</span><span data-l="en" lang="en">No limit</span></td></tr><tr><th scope="row"><span data-l="ru">Напоминания и отметка приёма</span><span data-l="en" lang="en">Reminders and dose marking</span></th><td class="c-free"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td class="c-plus"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td class="c-pro"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td class="c-family"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr><tr><th scope="row"><span data-l="ru">Серия дней и виджет</span><span data-l="en" lang="en">Daily streak and widget</span></th><td class="c-free"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td class="c-plus"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td class="c-pro"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td class="c-family"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr><tr class="x-free"><th scope="row"><span data-l="ru">Раздел «Близкие»</span><span data-l="en" lang="en">Loved Ones section</span></th><td class="c-free"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-plus"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td class="c-pro"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td class="c-family"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr><tr class="x-free"><th scope="row"><span data-l="ru">3 заморозки серии в месяц</span><span data-l="en" lang="en">3 streak freezes a month</span></th><td class="c-free"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-plus"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td class="c-pro"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td class="c-family"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr><tr class="x-free x-plus"><th scope="row"><span data-l="ru">Ассистент Koala</span><span data-l="en" lang="en">Koala assistant</span></th><td class="c-free"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-plus"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-pro"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td class="c-family"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr><tr class="x-free x-plus"><th scope="row"><span data-l="ru">Лекарства по фото упаковки и рецепта</span><span data-l="en" lang="en">Medications from pack and prescription photos</span></th><td class="c-free"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-plus"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-pro"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td class="c-family"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr><tr class="x-free x-plus"><th scope="row"><span data-l="ru">Вся статистика</span><span data-l="en" lang="en">Full statistics</span></th><td class="c-free"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-plus"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-pro"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td class="c-family"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr><tr class="x-free x-plus"><th scope="row"><span data-l="ru">Отчёт для врача</span><span data-l="en" lang="en">Report for your doctor</span></th><td class="c-free"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-plus"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-pro"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td class="c-family"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr><tr class="x-free x-plus"><th scope="row"><span data-l="ru">Анализы и документы</span><span data-l="en" lang="en">Test results and documents</span></th><td class="c-free"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-plus"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-pro"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td class="c-family"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr><tr class="x-free x-plus"><th scope="row"><span data-l="ru">Напоминания о повторном приёме и анализах</span><span data-l="en" lang="en">Reminders for follow-up visits and tests</span></th><td class="c-free"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-plus"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-pro"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td class="c-family"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr><tr class="x-free x-plus"><th scope="row"><span data-l="ru">Время приёмов в календаре телефона</span><span data-l="en" lang="en">Dose times in your phone calendar</span></th><td class="c-free"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-plus"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-pro"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td class="c-family"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr><tr class="x-free x-plus"><th scope="row"><span data-l="ru">Apple Watch</span><span data-l="en" lang="en">Apple Watch</span></th><td class="c-free"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-plus"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-pro"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td><td class="c-family"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr><tr class="x-free x-plus x-pro"><th scope="row"><span data-l="ru">До 6 человек, каждый на своём телефоне</span><span data-l="en" lang="en">Up to 6 people, each on their own phone</span></th><td class="c-free"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-plus"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-pro"><i></i><span class="sr"><span data-l="ru">нет</span><span data-l="en" lang="en">no</span></span></td><td class="c-family"><svg viewBox="0 0 22 22" fill="none" role="img" aria-label="есть" data-alt-en="included"><path d="m5 11.500 4 4 8-8.500" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></td></tr></tbody></table>
+<p class="after" data-l="ru">Платные тарифы начинаются с 14 дней пробного периода. Потом начинаются списания, если не отменить подписку хотя бы за 24 часа до его конца: «Настройки» iPhone → ваше имя → «Подписки» → MedKoalu.</p><p class="after" data-l="en" lang="en">Paid plans start with a 14-day trial. After that you are charged unless you cancel at least 24 hours before it ends: iPhone Settings → your name → Subscriptions → MedKoalu.</p></div></section>
+
+<section id="privacy" class="trust"><div><h2><span data-l="ru">Ваши лекарства остаются на вашем телефоне</span><span data-l="en" lang="en">Your medications stay on your phone</span></h2>
+<ul><li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2A4FD6"/><path d="m7 12.4 3.4 3.3L17 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><p data-l="ru">Лекарства, дозы и отметки попадают на наш сервер, только если вы вступили в общую семью. Вышли из неё, и они стираются.</p><p data-l="en" lang="en">Medications, doses and marks reach our server only if you join a shared family. Leave it and they are erased.</p></li><li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2A4FD6"/><path d="m7 12.4 3.4 3.3L17 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><p data-l="ru">Ассистент включается только с вашего согласия. Для ответа ваш вопрос и список лекарств уходят в Anthropic. На нашем сервере переписка не хранится.</p><p data-l="en" lang="en">The assistant works only with your consent. To answer, your question and medication list go to Anthropic. The chat is not kept on our server.</p></li><li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2A4FD6"/><path d="m7 12.4 3.4 3.3L17 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><p data-l="ru">Аккаунт и все данные можно удалить самому прямо в приложении.</p><p data-l="en" lang="en">You can delete your account and all data yourself, right in the app.</p></li><li><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#2A4FD6"/><path d="m7 12.4 3.4 3.3L17 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><p data-l="ru">В приложении нет рекламы.</p><p data-l="en" lang="en">There are no ads in the app.</p></li></ul>
+<p class="more"><a href="https://privacy.medkoalu.app" data-x="https://privacy.medkoalu.app"><span data-l="ru">Вся политика конфиденциальности</span><span data-l="en" lang="en">The full privacy policy</span></a></p></div>
+<div class="photos"><h3><span data-l="ru">Что происходит с фото</span><span data-l="en" lang="en">What happens to photos</span></h3><dl><dt><span data-l="ru">Фото упаковки</span><span data-l="en" lang="en">Photo of a pack</span></dt><dd><span data-l="ru">Сначала его читает сам телефон и сразу удаляет. Если название не нашлось, фото с вашего согласия читает ИИ Claude компании Anthropic. Мы его не храним, Anthropic удаляет в течение 30 дней.</span><span data-l="en" lang="en">Your phone reads it first and deletes it right away. If the name is not found, the photo is read by Claude, an AI by Anthropic, with your consent. We do not store it, and Anthropic deletes it within 30 days.</span></dd><dt><span data-l="ru">Фото рецепта или выписки</span><span data-l="en" lang="en">Photo of a prescription or discharge note</span></dt><dd><span data-l="ru">С вашего согласия его читает ИИ Claude. Мы не храним, Anthropic удаляет в течение 30 дней.</span><span data-l="en" lang="en">With your consent it is read by Claude. We do not store it, and Anthropic deletes it within 30 days.</span></dd><dt><span data-l="ru">Анализы и документы</span><span data-l="en" lang="en">Test results and documents</span></dt><dd><span data-l="ru">Лежат только на телефоне и никуда не отправляются.</span><span data-l="en" lang="en">They stay on your phone only and are not sent anywhere.</span></dd><dt><span data-l="ru">Фото профиля</span><span data-l="en" lang="en">Profile photo</span></dt><dd><span data-l="ru">Уменьшенную копию на нашем сервере видят только ваши друзья и участники вашей семьи.</span><span data-l="en" lang="en">A reduced copy on our server is seen only by your friends and the members of your family.</span></dd></dl></div></section>
+
+<section id="faq"><div><h2><span data-l="ru">Частые вопросы</span><span data-l="en" lang="en">Frequently asked questions</span></h2><p class="sub" data-l="ru">Не нашли ответ? Напишите на <a class="mail" href="mailto:info@medkoalu.app">info@medkoalu.app</a></p><p class="sub" data-l="en" lang="en">No answer here? Write to <a class="mail" href="mailto:info@medkoalu.app">info@medkoalu.app</a></p></div>
+<div><details open><summary><span data-l="ru">Сколько это стоит?</span><span data-l="en" lang="en">How much does it cost?</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.5 4.500 5.5 5.500-5.500 5.500" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p data-l="ru">Есть бесплатный тариф. Plus стоит $4.99 в месяц, Pro $14.99 в месяц или $89.99 в год, Family $39.99 в месяц на всю семью. Цену в вашей валюте покажет App Store.</p><p data-l="en" lang="en">There is a free plan. Plus is $4.99 a month, Pro is $14.99 a month or $89.99 a year, and Family is $39.99 a month for the whole family. The App Store shows the price in your currency.</p></details><details><summary><span data-l="ru">Есть ли пробный период?</span><span data-l="en" lang="en">Is there a free trial?</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.5 4.500 5.5 5.500-5.500 5.500" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p data-l="ru">Да, 14 дней. Потом начинается платная подписка, если не отменить её хотя бы за 24 часа до конца пробного периода.</p><p data-l="en" lang="en">Yes, 14 days. After that the paid subscription starts unless you cancel at least 24 hours before the trial ends.</p></details><details><summary><span data-l="ru">Как отменить подписку?</span><span data-l="en" lang="en">How do I cancel the subscription?</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.5 4.500 5.5 5.500-5.500 5.500" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p data-l="ru">В настройках iPhone: ваше имя → «Подписки» → MedKoalu.</p><p data-l="en" lang="en">In iPhone Settings: your name → Subscriptions → MedKoalu.</p></details><details><summary><span data-l="ru">Работает ли это на всю семью?</span><span data-l="en" lang="en">Does it work for the whole family?</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.5 4.500 5.5 5.500-5.500 5.500" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p data-l="ru">Да. В тарифе Family до 6 человек, у каждого свой телефон, а платит один. Участники видят лекарства и отметки друг друга. Можно запретить другим менять ваш список.</p><p data-l="en" lang="en">Yes. The Family plan covers up to 6 people, each on their own phone, and one person pays. Members see each other’s medications and marks. You can stop others from changing your list.</p></details><details><summary><span data-l="ru">Кто видит мои лекарства?</span><span data-l="en" lang="en">Who can see my medications?</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.5 4.500 5.5 5.500-5.500 5.500" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p data-l="ru">Только вы, пока не вступили в общую семью. Тогда их видят все её участники. Друзья видят ник, фото профиля и серию дней, а названия и дозы им не передаются.</p><p data-l="en" lang="en">Only you, until you join a shared family. Then all its members can see them. Friends see your nickname, profile photo and streak. Names and doses are never shared with them.</p></details><details><summary><span data-l="ru">Куда уходят мои фото?</span><span data-l="en" lang="en">Where do my photos go?</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.5 4.500 5.5 5.500-5.500 5.500" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p data-l="ru">Упаковку сначала читает сам телефон. Фото, которые он не распознал, а также рецепты и выписки с вашего согласия читает ИИ Claude. Мы их не храним, Anthropic удаляет их в течение 30 дней. Анализы и документы телефон не покидают.</p><p data-l="en" lang="en">Your phone reads the pack first. Photos it cannot read, along with prescriptions and discharge notes, are read by Claude with your consent. We do not store them, and Anthropic deletes them within 30 days. Test results and documents never leave your phone.</p></details><details><summary><span data-l="ru">Заменяет ли приложение врача?</span><span data-l="en" lang="en">Does the app replace a doctor?</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.5 4.500 5.5 5.500-5.500 5.500" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p data-l="ru">Нет. MedKoalu только напоминает. Дозы и схему приёма определяет врач, а то, что приложение прочитало по фото, всегда сверяйте с рецептом.</p><p data-l="en" lang="en">No. MedKoalu only reminds you. Your doctor decides doses and schedules, and you should always check what the app read from a photo against the prescription.</p></details><details><summary><span data-l="ru">Что если ассистент ошибётся?</span><span data-l="en" lang="en">What if the assistant makes a mistake?</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.5 4.500 5.5 5.500-5.500 5.500" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p data-l="ru">Он может ошибаться, поэтому сам ничего не добавляет и не удаляет. Сначала вы видите карточку с дозой и временем и подтверждаете её.</p><p data-l="en" lang="en">It can make mistakes, so it never adds or deletes anything on its own. You first see a card with the dose and times, and you confirm it.</p></details><details><summary><span data-l="ru">На каких телефонах работает?</span><span data-l="en" lang="en">Which phones does it work on?</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.5 4.500 5.5 5.500-5.500 5.500" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p data-l="ru">На iPhone с iOS 16.4 и новее. Интерфейс на русском и английском.</p><p data-l="en" lang="en">On iPhone with iOS 16.4 or later. The app is in Russian and English.</p></details><details><summary><span data-l="ru">Как удалить свои данные?</span><span data-l="en" lang="en">How do I delete my data?</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.5 4.500 5.5 5.500-5.500 5.500" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p data-l="ru">В приложении: «Настройки» → «Данные и о приложении» → «Удалить аккаунт и все данные». Стирается всё и на телефоне, и на нашем сервере.</p><p data-l="en" lang="en">In the app: Settings → Data and about → Delete account and all data. Everything is erased from the phone and from our server.</p></details><details><summary><span data-l="ru">Когда приложение выйдет?</span><span data-l="en" lang="en">When will the app be out?</span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m7.5 4.500 5.5 5.500-5.500 5.500" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p data-l="ru">Готовим его к выходу в App Store. Когда оно появится, здесь будет ссылка на скачивание.</p><p data-l="en" lang="en">We are preparing it for the App Store. When it is out, the download link will appear here.</p></details></div></section>
+
+<section class="end"><img src="koala.webp" width="640" height="942" alt="Коала MedKoalu на ветке" data-alt-en="The MedKoalu koala on a branch" loading="lazy"><div><h2><span data-l="ru">Пусть о таблетках помнит телефон</span><span data-l="en" lang="en">Let your phone remember the pills</span></h2><p class="sub" data-l="ru">MedKoalu готовится к выходу в App Store.</p><p class="sub" data-l="en" lang="en">MedKoalu is getting ready for the App Store.</p><form class="mailme" id="launch" method="post" novalidate><label for="em"><span data-l="ru">Ваша почта</span><span data-l="en" lang="en">Your e-mail</span></label>
+<div class="fld"><input id="em" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="254" placeholder="name@example.com" aria-describedby="em-h em-r"><button class="btn" type="submit"><span data-l="ru">Сообщить о выходе</span><span data-l="en" lang="en">Tell me at launch</span></button></div>
+<div class="pot" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<p class="hint" id="em-h"><span data-l="ru">Адрес нужен только для одного письма о выходе MedKoalu. Чтобы его удалить, напишите на <a class="mail" href="mailto:info@medkoalu.app">info@medkoalu.app</a>.</span><span data-l="en" lang="en">We use your address only for one e-mail about the MedKoalu launch. To have it removed, write to <a class="mail" href="mailto:info@medkoalu.app">info@medkoalu.app</a>.</span></p>
+<p class="res" id="em-r" role="status"></p>
+</form></div></section>
 </main>
+<footer><p data-l="ru">MedKoalu только напоминает о лекарствах и не заменяет врача. Дозы и схему приёма определяет врач.</p><p data-l="en" lang="en">MedKoalu only reminds you about medications and does not replace a doctor. Your doctor decides doses and schedules.</p>
+<div class="fl"><a href="https://privacy.medkoalu.app" data-x="https://privacy.medkoalu.app"><span data-l="ru">Политика конфиденциальности</span><span data-l="en" lang="en">Privacy Policy</span></a><a href="https://terms.medkoalu.app" data-x="https://terms.medkoalu.app"><span data-l="ru">Условия использования</span><span data-l="en" lang="en">Terms of Use</span></a><a href="support.html"><span data-l="ru">Поддержка</span><span data-l="en" lang="en">Support</span></a><a class="mail" href="mailto:info@medkoalu.app">info@medkoalu.app</a></div></footer>
+<script>{
+  const root=document.documentElement, KEY='ml';
+  const titles={ru:'MedKoalu: напоминания о лекарствах',en:'MedKoalu: medication reminders'};
+  const setLang=(l,save)=>{
+    root.lang=l; document.title=titles[l];
+    document.querySelectorAll('[data-alt-en]').forEach(e=>{
+      const a=e.tagName==='IMG'?'alt':'aria-label';
+      if(!e.dataset.altRu) e.dataset.altRu=e.getAttribute(a);
+      e.setAttribute(a,l==='en'?e.dataset.altEn:e.dataset.altRu);
+    });
+    document.querySelectorAll('[data-x]').forEach(a=>{a.href=a.dataset.x+'?l='+l});
+    document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.set===l)));
+    if(save) try{localStorage.setItem(KEY,l)}catch(e){}
+  };
+  const ok=v=>v==='ru'||v==='en';
+  let q=null, s=null;
+  try{q=new URLSearchParams(location.search).get('l')}catch(e){}
+  try{s=localStorage.getItem(KEY)}catch(e){}
+  setLang(ok(q)?q:ok(s)?s:/^(ru|kk|uk|be)/i.test(navigator.language||'ru')?'ru':'en',ok(q));
+  document.querySelectorAll('[data-set]').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.set,true)));
 
-<footer>
-  <div class="wrap">
-    <p data-l="ru">MedKoalu только напоминает и не заменяет врача.</p>
-    <p data-l="en">MedKoalu only reminds you and does not replace a doctor.</p>
-    <p><a href="support.html" data-l="ru">Поддержка</a><a href="support.html" data-l="en">Support</a> · <a href="https://privacy.medkoalu.app" data-x="https://privacy.medkoalu.app" data-l="ru">Политика конфиденциальности</a><a href="https://privacy.medkoalu.app" data-x="https://privacy.medkoalu.app" data-l="en">Privacy Policy</a> · <a href="https://terms.medkoalu.app" data-x="https://terms.medkoalu.app" data-l="ru">Условия использования</a><a href="https://terms.medkoalu.app" data-x="https://terms.medkoalu.app" data-l="en">Terms of Use</a> · <a href="mailto:info@medkoalu.app">info@medkoalu.app</a></p>
-  </div>
-</footer>
+  /* карусель: листается пальцем, мышью, тачпадом и сама */
+  const pl=document.querySelector('.stage'), box=pl.querySelector('.swipe'), im=[...pl.querySelectorAll('.frames img')], cp=[...pl.querySelectorAll('.cap p')], bt=[...pl.querySelectorAll('.dots button')], N=im.length;
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let x=0, v=0, to=0, n=-1, raf=0, timer=0, on=true, held=false;
+  const mod=i=>((i%N)+N)%N, near=d=>{d=mod(d);return d>N/2?d-N:d};
+  const draw=()=>{
+    const fade=calm&&!held&&x===to;
+    pl.classList.toggle('soft',fade);
+    im.forEach((e,i)=>{const d=near(i-x);
+      if(fade){e.style.transform='none';e.style.opacity=i===mod(to)?1:0}
+      else{e.style.opacity=1;e.style.transform='translate3d('+(Math.abs(d)<1?d*100:100)+'%,0,0)'}});
+    bt.forEach((b,i)=>{b.firstChild.style.opacity=.28+.72*Math.max(0,1-Math.abs(near(i-x)))});
+    const k=mod(Math.round(x));
+    if(k!==n){n=k;im.forEach((e,i)=>e.setAttribute('aria-hidden',String(i!==k)));
+      cp.forEach(e=>e.classList.toggle('on',+e.dataset.i===k));
+      bt.forEach((b,i)=>{b.classList.toggle('on',i===k);b.setAttribute('aria-current',String(i===k))})}
+  };
+  const halt=()=>{cancelAnimationFrame(raf);raf=0};
+  /* пружина без отскока: подхватывает скорость пальца, её можно перехватить */
+  const glide=(k,speed)=>{halt();to=k;if(calm){x=to;v=0;draw();return}
+    const w=speed||13, a=x-to, b=v+w*a, t0=performance.now();
+    const step=now=>{const s=Math.max(0,(now-t0)/1000), q=Math.exp(-w*s);
+      x=to+(a+b*s)*q; v=(b-w*(a+b*s))*q;
+      if(Math.abs(x-to)<.0015&&Math.abs(v)<.02){x=to;v=0;raf=0;draw();return}
+      draw();raf=requestAnimationFrame(step)};
+    raf=requestAnimationFrame(step)};
+  const plan=ms=>{clearTimeout(timer);if(on)timer=setTimeout(()=>{glide(Math.round(to)+1,8);plan(4200)},ms)};
+  const later=()=>plan(7000);
+  const hold=()=>{clearTimeout(timer);halt();v=0};
+  const land=from=>{const k=Math.max(from-1,Math.min(from+1,v>.45?Math.floor(x)+1:v<-.45?Math.ceil(x)-1:Math.round(x)));glide(k);later()};
+  let sx=0, sy=0, x0=0, k0=0, id=null, log=[];
+  box.addEventListener('pointerdown',e=>{if(id!==null||e.button)return;id=e.pointerId;sx=e.clientX;sy=e.clientY;hold();x0=x;k0=Math.round(x);log=[[e.timeStamp,x]]});
+  addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const dx=e.clientX-sx;
+    if(!held){if(Math.abs(dx)<5||Math.abs(dx)<Math.abs(e.clientY-sy))return;held=true;sx=e.clientX;box.classList.add('held');try{box.setPointerCapture(id)}catch(_){}return}
+    x=x0-dx/box.clientWidth;log.push([e.timeStamp,x]);while(log.length>2&&e.timeStamp-log[0][0]>90)log.shift();draw()});
+  const free=e=>{if(e.pointerId!==id)return;id=null;const a=log[0],b=log[log.length-1],dt=(e.timeStamp-a[0])/1000;
+    v=held&&dt>.004&&e.timeStamp-b[0]<80?Math.max(-9,Math.min(9,(b[1]-a[1])/dt)):0;held=false;box.classList.remove('held');land(k0)};
+  addEventListener('pointerup',free);addEventListener('pointercancel',free);
+  let wt=0, wk=0;
+  box.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)||id!==null)return;e.preventDefault();
+    if(!wt){hold();wk=Math.round(x);held=true}
+    x=Math.max(wk-1,Math.min(wk+1,x+e.deltaX/box.clientWidth));draw();
+    clearTimeout(wt);wt=setTimeout(()=>{wt=0;held=false;v=0;const d=x-wk;glide(wk+(Math.abs(d)>.18?Math.sign(d):0));later()},110)},{passive:false});
+  const pick=i=>{glide(Math.round(x)+near(i-Math.round(x)));later()};
+  bt.forEach((b,i)=>b.addEventListener('click',()=>pick(i)));
+  pl.querySelector('.dots').addEventListener('keydown',e=>{const s={ArrowRight:1,ArrowLeft:-1}[e.key];if(s){e.preventDefault();const i=mod(Math.round(to)+s);pick(i);bt[i].focus()}});
+  pl.querySelector('.play').addEventListener('click',()=>{on=!on;pl.classList.toggle('paused',!on);if(on){glide(Math.round(to)+1,8);plan(4200)}else clearTimeout(timer)});
+  pl.classList.remove('paused');draw();plan(2600);
 
+  const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches, two=(ru,en)=>root.lang==='en'?en:ru;
+  /* живой показ на первом экране */
+  {const s=document.querySelector('.show'), took=s.querySelector('.took'), pb=s.querySelector('.play'), say=s.querySelector('.sr[role]');
+   const wait=[700,3200,650,1500,4200]; let k=1, t=0, go=!quiet, seen=true;
+   const set=n=>{k=n;s.dataset.step=n;took.tabIndex=n===1||n===2?0:-1;if(n<3)say.textContent=''};
+   const next=()=>{clearTimeout(t);if(go&&seen)t=setTimeout(()=>{set((k+1)%5);next()},wait[k])};
+   const run=v=>{go=v;s.classList.toggle('paused',!v);next()};
+   took.addEventListener('click',()=>{clearTimeout(t);run(false);const kb=document.activeElement===took;set(3);say.textContent=two('Приём отмечен','Dose marked');if(kb)pb.focus({preventScroll:true});t=setTimeout(()=>set(4),quiet?0:1300)});
+   pb.addEventListener('click',()=>{clearTimeout(t);if(go)run(false);else if(quiet)set(1);else{set(0);run(true)}});
+   if('IntersectionObserver' in window)new IntersectionObserver(e=>{seen=e[0].isIntersecting;next()},{threshold:.2}).observe(s);
+   run(go)}
+  /* рецепт: чтение связано с прокруткой, добавляет только нажатие */
+  {const w=document.getElementById('rx'), tr=w.querySelector('.track'), li=[...w.querySelectorAll('.paper li')], md=[...w.querySelectorAll('.med')], beam=w.querySelector('.beam'), say=w.querySelector('.say'), ag=w.querySelector('.again');
+   const put=(ru,en)=>{const a=say.children;a[0].textContent=ru;a[1].textContent=en};
+   let k=3, live=false, tick=false;
+   const word=()=>{const left=md.filter(m=>!m.matches('.yes,.no')).length, yes=md.filter(m=>m.matches('.yes')).length;
+     if(k<3)put('Читаю рецепт…','Reading the prescription…');
+     else if(left)put(left===3?'Нашлось 3 лекарства. Проверьте каждое.':'Осталось проверить: '+left,left===3?'3 medications found. Check each one.':'Left to check: '+left);
+     else put(yes?'Готово, добавлено: '+yes:'Ничего не добавлено',yes?'Done, added: '+yes:'Nothing was added');
+     ag.hidden=!!left};
+   const turn=()=>{const i=k<3?-1:md.findIndex(m=>!m.matches('.yes,.no'));md.forEach((m,j)=>m.classList.toggle('now',j===i));word();return i};
+   const read=()=>{tick=false;if(!live)return;const r=tr.getBoundingClientRect(), p=Math.max(0,Math.min(1,(64-r.top)/(r.height-innerHeight+64)));
+     const a=li[0].offsetTop, b=li[2].offsetTop+li[2].offsetHeight, q=Math.min(1,p/.72);
+     beam.style.transform='translate3d(0,'+(a+(b-a)*q)+'px,0)';beam.classList.toggle('on',p>0&&q<1&&k<3);
+     const n=Math.max(k,q>=.98?3:q>.64?2:q>.3?1:0);
+     if(n!==k){k=n;li.forEach((e,i)=>e.classList.toggle('read',i<k));md.forEach((e,i)=>e.classList.toggle('in',i<k));turn()}};
+   const ask=()=>{if(!tick){tick=true;requestAnimationFrame(read)}};
+   const mode=()=>{const v=!quiet&&innerHeight>=600;if(v===live)return;live=v;w.classList.toggle('live',v);
+     if(v){k=-1;li.forEach(e=>e.classList.remove('read'));read()}else{k=3;li.forEach(e=>e.classList.add('read'));turn()}};
+   md.forEach(m=>['yes','no'].forEach(c=>m.querySelector('.'+c+'-b').addEventListener('click',e=>{m.classList.add(c);const i=turn();if(!e.detail)(i<0?ag:md[i].querySelector('.yes-b')).focus({preventScroll:true})})));
+   ag.addEventListener('click',()=>{md.forEach(m=>m.classList.remove('yes','no'));turn()});
+   addEventListener('scroll',ask,{passive:true});let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide){wide=innerWidth;mode()}ask()});mode()}
+  /* тарифы */
+  {const c=document.querySelector('.choose'), b=[...c.querySelectorAll('[data-p]')];
+   b.forEach(e=>e.addEventListener('click',()=>{c.dataset.pick=e.dataset.p;b.forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.p===e.dataset.p)))}))}
+  /* появление по очереди */
+  if(!quiet&&'IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);e.target.classList.add('seen');setTimeout(()=>e.target.classList.remove('rv','seen'),1500)}}),{rootMargin:'0px 0px -8% 0px'});
+    document.querySelectorAll('main section:not(.hero) h2,main .sub,.steps li,.row>*,.list li,.sees>div,.fam figure,.trust li,.photos,.choose>*,#faq details,.end>*').forEach(e=>{
+      if(e.getBoundingClientRect().top<innerHeight||e.matches('.pickers'))return;
+      const i=[...e.parentNode.children].indexOf(e);e.style.setProperty('--d',Math.min(i,5)*.07+'s');e.classList.add('rv');io.observe(e)})}
+
+  /* сообщить о выходе */
+  {const f=document.getElementById('launch');if(f){const em=f.querySelector('#em'), r=f.querySelector('.res'), b=f.querySelector('.fld button'), t0=Date.now();
+   const out=(ru,en,bad)=>{r.classList.toggle('bad',!!bad);r.replaceChildren(...[['ru',ru],['en',en]].map(([l,x])=>{const s=document.createElement('span');s.dataset.l=l;s.textContent=x;return s}));em.setAttribute('aria-invalid',String(bad==='mail'))};
+   f.addEventListener('submit',async e=>{e.preventDefault();const v=em.value.trim();
+     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){out(v?'Проверьте адрес: похоже, в нём ошибка.':'Напишите адрес почты.',v?'Check the address, it looks wrong.':'Enter your e-mail address.','mail');em.focus();return}
+     if(f.querySelector('[name=website]').value||Date.now()-t0<1500){out('Попробуйте ещё раз через пару секунд.','Please try again in a couple of seconds.',1);return}
+     b.disabled=true;out('Отправляю…','Sending…');
+     try{const a=await fetch('https://xmbakqrxyviprxcfpabe.supabase.co/rest/v1/rpc/launch_signup',{method:'POST',headers:{apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtYmFrcXJ4eXZpcHJ4Y2ZwYWJlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwNzA4MDYsImV4cCI6MjEwODY0NjgwNn0.ev9iImhZtlWCVXQlF_GMP6tqB1VJVM6HHiKu0cEK_ws',Authorization:'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtYmFrcXJ4eXZpcHJ4Y2ZwYWJlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwNzA4MDYsImV4cCI6MjEwODY0NjgwNn0.ev9iImhZtlWCVXQlF_GMP6tqB1VJVM6HHiKu0cEK_ws','Content-Type':'application/json'},body:JSON.stringify({p_email:v,p_lang:root.lang}),signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined});
+       const d=a.status===429?'wait':a.ok?await a.json():'';
+       if(d==='ok'){em.value='';out('Готово. Напишем один раз, когда приложение выйдет.','Done. We will write once, when the app is out.')}
+       else if(d==='bad'){out('Проверьте адрес: похоже, в нём ошибка.','Check the address, it looks wrong.','mail');em.focus()}
+       else if(d==='wait')out('Сейчас слишком много запросов. Попробуйте через час.','Too many requests right now. Please try again in an hour.',1);
+       else out('Не получилось сохранить адрес. Попробуйте позже.','We could not save the address. Please try later.',1)}
+     catch(_){out('Нет связи. Проверьте интернет и попробуйте ещё раз.','No connection. Check your internet and try again.',1)}
+     b.disabled=false});
+   document.querySelectorAll('a[href="#launch"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();f.scrollIntoView({behavior:quiet?'auto':'smooth',block:'center'});em.focus({preventScroll:true})}))}}
+}</script>
 </body>
 </html>
